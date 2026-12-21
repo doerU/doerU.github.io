@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <title>工具箱｜doerU</title>
-<meta name="description" content="doerU 的在线小工具：JSON 格式化、时间戳转换、Base64、URL 编解码、UUID、SHA-256。全部在浏览器本地运行，不上传数据。">
+<meta name="description" content="doerU 的在线小工具：JSON 格式化、时间戳、JWT 解析、正则测试、Cron 解析、文本 Diff、图片压缩、二维码、SQL 格式化、JSON↔CSV、Word 转 PDF 等。全部在浏览器本地运行，不上传数据。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="工具箱｜doerU">
 <meta property="og:url" content="https://doeru.github.io/tools.html">
@@ -119,6 +119,25 @@
   }
   .out:empty::before{content:"结果会显示在这里";color:var(--muted)}
   .out.err{color:var(--accent);border-color:var(--accent)}
+  select,input[type="file"],input[type="range"]{
+    background:var(--code-bg);color:var(--text);border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;font-size:14px;outline:none;
+  }
+  select:focus{border-color:var(--accent)}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .two-col label{font-size:14px;color:var(--muted);display:block;margin-bottom:8px}
+  .diff-add{color:#1a7f37}
+  .diff-del{color:var(--accent)}
+  [data-theme="dark"] .diff-add{color:#3fb950}
+  .img-preview{max-width:100%;border-radius:12px;border:1px solid var(--line);margin-top:14px;display:none}
+  .dl-link{
+    display:none;border:1px solid var(--line);background:var(--text);color:var(--bg);
+    padding:9px 18px;border-radius:999px;font-size:14px;font-weight:650;
+  }
+  @media (max-width:640px){.two-col{grid-template-columns:1fr}}
+  .qr-wrap{text-align:center;margin-top:16px}
+  .qr-wrap canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .check{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:14px;cursor:pointer}
   footer{padding:10px 0 56px;color:var(--muted);font-size:14px}
   .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
   footer a:hover{color:var(--accent)}
@@ -186,6 +205,60 @@
       <div class="icon">🛡️</div>
       <h2>SHA-256</h2>
       <p>计算文本的 SHA-256 哈希。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="jwt">
+      <div class="icon">🎫</div>
+      <h2>JWT 解析</h2>
+      <p>解码 Header / Payload，看过期时间。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="regex">
+      <div class="icon">🔍</div>
+      <h2>正则测试</h2>
+      <p>实时匹配、捕获组一目了然。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="cron">
+      <div class="icon">⏰</div>
+      <h2>Cron 解析</h2>
+      <p>算出接下来 5 次执行时间。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="diff">
+      <div class="icon">↔️</div>
+      <h2>文本 Diff</h2>
+      <p>逐行对比两段文本的差异。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="image">
+      <div class="icon">🖼️</div>
+      <h2>图片压缩</h2>
+      <p>本地压缩 / 转格式，不上传。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="qrcode">
+      <div class="icon">📷</div>
+      <h2>二维码生成</h2>
+      <p>文本 / 链接生成二维码 PNG。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="sql">
+      <div class="icon">🗄️</div>
+      <h2>SQL 格式化</h2>
+      <p>关键字大写、子句换行缩进。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="jsoncsv">
+      <div class="icon">🔁</div>
+      <h2>JSON ↔ CSV</h2>
+      <p>两种格式互转，可下载文件。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="wordpdf">
+      <div class="icon">📄</div>
+      <h2>Word 转 PDF</h2>
+      <p>.docx 本地转换，不上传。</p>
       <div class="open">打开工具 →</div>
     </button>
   </div>
@@ -266,6 +339,138 @@
       <div class="out" id="shaOut"></div>
     </section>
 
+
+    <section class="tool-panel" data-panel="jwt" hidden>
+      <h2>JWT 解析</h2>
+      <p class="desc">只解码、不验签。Token 不会离开你的浏览器。</p>
+      <textarea id="jwtIn" rows="5" placeholder="粘贴 JWT（eyJ...）" spellcheck="false"></textarea>
+      <div class="row">
+        <button class="act primary" id="jwtParse" type="button">解析</button>
+        <button class="act" data-copy="jwtOut" type="button">复制结果</button>
+      </div>
+      <div class="out" id="jwtOut"></div>
+    </section>
+
+    <section class="tool-panel" data-panel="regex" hidden>
+      <h2>正则测试</h2>
+      <p class="desc">输入正则和待测文本，列出全部匹配和捕获组。</p>
+      <div class="row">
+        <input type="text" id="rePattern" placeholder="正则，如 (\d{4})-(\d{2})-(\d{2})" spellcheck="false">
+        <input type="text" id="reFlags" value="g" style="flex:0 0 90px;min-width:90px" placeholder="flags" spellcheck="false">
+      </div>
+      <textarea id="reText" rows="5" placeholder="待测文本" spellcheck="false" style="margin-top:12px"></textarea>
+      <div class="row">
+        <button class="act primary" id="reTest" type="button">测试</button>
+      </div>
+      <div class="out" id="reOut"></div>
+    </section>
+
+    <section class="tool-panel" data-panel="cron" hidden>
+      <h2>Cron 解析</h2>
+      <p class="desc">标准 5 段表达式（分 时 日 月 周），支持 *、*/n、a-b、a,b 和 JAN / MON 等英文缩写。</p>
+      <div class="row">
+        <input type="text" id="cronIn" placeholder="如 30 9 * * 1-5" spellcheck="false">
+        <button class="act primary" id="cronParse" type="button">计算</button>
+      </div>
+      <div class="out" id="cronOut"></div>
+    </section>
+
+    <section class="tool-panel" data-panel="diff" hidden>
+      <h2>文本 Diff</h2>
+      <p class="desc">逐行对比，<span class="diff-add">+ 新增</span> / <span class="diff-del">- 删除</span>。每侧最多 500 行。</p>
+      <div class="two-col">
+        <div><label for="diffA">原文</label><textarea id="diffA" rows="8" spellcheck="false"></textarea></div>
+        <div><label for="diffB">新文</label><textarea id="diffB" rows="8" spellcheck="false"></textarea></div>
+      </div>
+      <div class="row">
+        <button class="act primary" id="diffRun" type="button">对比</button>
+      </div>
+      <div class="out" id="diffOut"></div>
+    </section>
+
+    <section class="tool-panel" data-panel="image" hidden>
+      <h2>图片压缩 / 转格式</h2>
+      <p class="desc">在浏览器本地处理，图片不上传。</p>
+      <div class="row">
+        <input type="file" id="imgFile" accept="image/*">
+      </div>
+      <div class="row">
+        <select id="imgFormat">
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/webp">WebP</option>
+          <option value="image/png">PNG</option>
+        </select>
+        <input type="text" id="imgMaxW" placeholder="最大宽度 px（留空不缩放）" inputmode="numeric">
+      </div>
+      <div class="row">
+        <label style="color:var(--muted);font-size:14px">质量 <span id="imgQVal">80</span>%</label>
+        <input type="range" id="imgQuality" min="10" max="100" value="80" style="flex:1">
+      </div>
+      <div class="row">
+        <button class="act primary" id="imgRun" type="button">处理</button>
+        <a class="dl-link" id="imgDownload" download="compressed.jpg">下载结果</a>
+      </div>
+      <div class="out" id="imgOut"></div>
+      <img class="img-preview" id="imgPreview" alt="处理后的图片预览">
+    </section>
+
+    <section class="tool-panel" data-panel="qrcode" hidden>
+      <h2>二维码生成</h2>
+      <p class="desc">支持中文和链接，纠错等级 M，最多约 200 字节。本地生成，可下载 PNG。</p>
+      <textarea id="qrIn" rows="3" placeholder="输入文本或链接，如 https://doeru.github.io/" spellcheck="false"></textarea>
+      <div class="row">
+        <select id="qrSize">
+          <option value="256">256 px</option>
+          <option value="512" selected>512 px</option>
+          <option value="1024">1024 px</option>
+        </select>
+        <button class="act primary" id="qrGen" type="button">生成二维码</button>
+        <a class="dl-link" id="qrDownload" download="qrcode.png">下载 PNG</a>
+      </div>
+      <div class="out" id="qrOut"></div>
+      <div class="qr-wrap"><canvas id="qrCanvas" width="512" height="512" style="display:none"></canvas></div>
+    </section>
+
+    <section class="tool-panel" data-panel="sql" hidden>
+      <h2>SQL 格式化</h2>
+      <p class="desc">子句换行、JOIN / 条件缩进，字符串和注释原样保留。</p>
+      <textarea id="sqlIn" rows="7" placeholder="select id,name from users where age&gt;18 order by id desc limit 10" spellcheck="false"></textarea>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="sqlUpper" checked> 关键字大写</label>
+        <button class="act primary" id="sqlFormat" type="button">格式化</button>
+        <button class="act" data-copy="sqlOut" type="button">复制结果</button>
+      </div>
+      <div class="out" id="sqlOut"></div>
+    </section>
+
+    <section class="tool-panel" data-panel="jsoncsv" hidden>
+      <h2>JSON ↔ CSV</h2>
+      <p class="desc">JSON 需为对象数组；CSV 第一行是表头。嵌套对象会转成 JSON 字符串。</p>
+      <textarea id="jcIn" rows="7" placeholder='[{"name":"张三","age":20},{"name":"李四","age":25}]' spellcheck="false"></textarea>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="jcInfer" checked> CSV 转 JSON 时识别数字/布尔</label>
+      </div>
+      <div class="row">
+        <button class="act primary" id="jcToCsv" type="button">JSON → CSV</button>
+        <button class="act" id="jcToJson" type="button">CSV → JSON</button>
+        <button class="act" data-copy="jcOut" type="button">复制结果</button>
+        <a class="dl-link" id="jcDownload" download="result.csv">下载文件</a>
+      </div>
+      <div class="out" id="jcOut"></div>
+    </section>
+
+    <section class="tool-panel" data-panel="wordpdf" hidden>
+      <h2>Word 转 PDF</h2>
+      <p class="desc">仅支持 .docx，在浏览器本地转换，文件不上传。保留标题、加粗/斜体、表格和图片；生成的是图片型 PDF（文字不可选中），复杂排版可能与 Word 有差异。</p>
+      <div class="row">
+        <input type="file" id="docxFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+      </div>
+      <div class="row">
+        <button class="act primary" id="docxConvert" type="button">转换为 PDF</button>
+        <a class="dl-link" id="pdfDownload" download="document.pdf">下载 PDF</a>
+      </div>
+      <div class="out" id="docxOut"></div>
+    </section>
     </div>
   </div>
 </main>
@@ -399,6 +604,995 @@
       show('shaOut', hex);
     });
   });
+
+  // JWT 解析
+  function b64urlDecode(str) {
+    var b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var bytes = Uint8Array.from(bin, function (c) { return c.charCodeAt(0); });
+    return new TextDecoder().decode(bytes);
+  }
+  $('jwtParse').addEventListener('click', function () {
+    var token = $('jwtIn').value.trim();
+    var parts = token.split('.');
+    if (parts.length !== 3) { show('jwtOut', '不是合法的 JWT（应为三段，用 . 分隔）', true); return; }
+    try {
+      var header = JSON.parse(b64urlDecode(parts[0]));
+      var payload = JSON.parse(b64urlDecode(parts[1]));
+      var lines = ['Header:', JSON.stringify(header, null, 2), '', 'Payload:', JSON.stringify(payload, null, 2)];
+      ['iat', 'nbf', 'exp'].forEach(function (k) {
+        if (typeof payload[k] === 'number') {
+          lines.push('', k + ' = ' + fmtDate(new Date(payload[k] * 1000)) +
+            (k === 'exp' ? (payload[k] * 1000 < Date.now() ? '（已过期）' : '（未过期）') : ''));
+        }
+      });
+      lines.push('', '注：未验证签名，内容可被伪造，不要据此做信任判断。');
+      show('jwtOut', lines.join('\n'));
+    } catch (e) { show('jwtOut', '解析失败：' + e.message, true); }
+  });
+
+  // 正则测试
+  $('reTest').addEventListener('click', function () {
+    var pattern = $('rePattern').value;
+    var flags = $('reFlags').value.trim();
+    if (!pattern) { show('reOut', '先输入正则', true); return; }
+    var re;
+    try { re = new RegExp(pattern, flags); }
+    catch (e) { show('reOut', '正则不合法：' + e.message, true); return; }
+    var text = $('reText').value;
+    var out = [];
+    if (flags.indexOf('g') === -1) {
+      var m = re.exec(text);
+      if (!m) { show('reOut', '无匹配'); return; }
+      out.push('匹配 1 处（位置 ' + m.index + '）：' + JSON.stringify(m[0]));
+      for (var i = 1; i < m.length; i++) out.push('  组 ' + i + '：' + JSON.stringify(m[i]));
+    } else {
+      var count = 0, mm;
+      while ((mm = re.exec(text)) !== null && count < 200) {
+        count++;
+        out.push(count + '. 位置 ' + mm.index + '：' + JSON.stringify(mm[0]));
+        for (var j = 1; j < mm.length; j++) out.push('   组 ' + j + '：' + JSON.stringify(mm[j]));
+        if (mm[0] === '') re.lastIndex++;
+      }
+      if (!count) { show('reOut', '无匹配'); return; }
+      out.unshift('共匹配 ' + count + ' 处' + (count >= 200 ? '（只显示前 200）' : '') + '：');
+    }
+    show('reOut', out.join('\n'));
+  });
+
+  // CRON-START
+  function cronParseField(field, min, max, names) {
+    var values = {};
+    field.split(',').forEach(function (part) {
+      var step = 1, range = part;
+      if (part.indexOf('/') !== -1) {
+        var sp = part.split('/');
+        range = sp[0]; step = parseInt(sp[1], 10);
+        if (!step || step < 1) throw new Error('步长不合法：' + part);
+      }
+      function val(x) {
+        if (names && names[x.toUpperCase()] !== undefined) return names[x.toUpperCase()];
+        var n = parseInt(x, 10);
+        if (isNaN(n) || String(n) !== x.trim()) throw new Error('不认识的值：' + x);
+        return n;
+      }
+      var lo, hi;
+      if (range === '*') { lo = min; hi = max; }
+      else if (range.indexOf('-') !== -1) {
+        var rp = range.split('-'); lo = val(rp[0]); hi = val(rp[1]);
+      } else { lo = hi = val(range); }
+      if (lo < min || hi > max || lo > hi) throw new Error('范围超出 ' + min + '-' + max + '：' + part);
+      for (var v = lo; v <= hi; v += step) values[v] = true;
+    });
+    return values;
+  }
+  function cronNext(expr, from, count) {
+    var MONTHS = {JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
+    var DOWS = {SUN:0,MON:1,TUE:2,WED:3,THU:4,FRI:5,SAT:6};
+    var f = expr.trim().split(/\s+/);
+    if (f.length !== 5) throw new Error('需要 5 段：分 时 日 月 周');
+    var minute = cronParseField(f[0], 0, 59);
+    var hour = cronParseField(f[1], 0, 23);
+    var dom = cronParseField(f[2], 1, 31);
+    var month = cronParseField(f[3], 1, 12, MONTHS);
+    var dowRaw = cronParseField(f[4], 0, 7, DOWS);
+    var dow = {};
+    Object.keys(dowRaw).forEach(function (k) { dow[k % 7] = true; });
+    var domRestricted = f[2] !== '*', dowRestricted = f[4] !== '*';
+    var results = [];
+    var d = new Date(from.getTime());
+    d.setSeconds(0, 0);
+    d.setMinutes(d.getMinutes() + 1);
+    var limit = 5 * 366 * 24 * 60;
+    for (var i = 0; i < limit && results.length < count; i++) {
+      var dayOk;
+      if (domRestricted && dowRestricted) dayOk = !!dom[d.getDate()] || !!dow[d.getDay()];
+      else if (domRestricted) dayOk = !!dom[d.getDate()];
+      else if (dowRestricted) dayOk = !!dow[d.getDay()];
+      else dayOk = true;
+      if (minute[d.getMinutes()] && hour[d.getHours()] && month[d.getMonth() + 1] && dayOk) {
+        results.push(new Date(d.getTime()));
+      }
+      d.setMinutes(d.getMinutes() + 1);
+    }
+    return results;
+  }
+  // CRON-END
+  $('cronParse').addEventListener('click', function () {
+    try {
+      var next = cronNext($('cronIn').value, new Date(), 5);
+      if (!next.length) { show('cronOut', '未来 5 年内没有执行时间（检查日期是否真实存在）', true); return; }
+      var week = ['周日','周一','周二','周三','周四','周五','周六'];
+      show('cronOut', '接下来 ' + next.length + ' 次（本地时区）：\n' +
+        next.map(function (d) { return fmtDate(d) + ' ' + week[d.getDay()]; }).join('\n'));
+    } catch (e) { show('cronOut', '表达式不合法：' + e.message, true); }
+  });
+
+  // 文本 Diff（逐行 LCS）
+  $('diffRun').addEventListener('click', function () {
+    var a = $('diffA').value.split('\n'), b = $('diffB').value.split('\n');
+    if (a.length > 500 || b.length > 500) { show('diffOut', '每侧最多 500 行', true); return; }
+    var n = a.length, m = b.length, dp = [];
+    for (var i = 0; i <= n; i++) { dp.push(new Array(m + 1).fill(0)); }
+    for (var x = n - 1; x >= 0; x--) {
+      for (var y = m - 1; y >= 0; y--) {
+        dp[x][y] = a[x] === b[y] ? dp[x + 1][y + 1] + 1 : Math.max(dp[x + 1][y], dp[x][y + 1]);
+      }
+    }
+    var outEl = $('diffOut');
+    outEl.textContent = '';
+    outEl.classList.remove('err');
+    var added = 0, removed = 0;
+    function line(prefix, text, cls) {
+      var div = document.createElement('div');
+      if (cls) div.className = cls;
+      div.textContent = prefix + ' ' + text;
+      outEl.appendChild(div);
+    }
+    var i2 = 0, j2 = 0;
+    while (i2 < n && j2 < m) {
+      if (a[i2] === b[j2]) { line(' ', a[i2]); i2++; j2++; }
+      else if (dp[i2 + 1][j2] >= dp[i2][j2 + 1]) { line('-', a[i2], 'diff-del'); removed++; i2++; }
+      else { line('+', b[j2], 'diff-add'); added++; j2++; }
+    }
+    while (i2 < n) { line('-', a[i2], 'diff-del'); removed++; i2++; }
+    while (j2 < m) { line('+', b[j2], 'diff-add'); added++; j2++; }
+    var head = document.createElement('div');
+    head.textContent = '新增 ' + added + ' 行，删除 ' + removed + ' 行';
+    head.style.marginBottom = '10px';
+    outEl.insertBefore(head, outEl.firstChild);
+  });
+
+  // 图片压缩 / 转格式
+  var imgUrl = null;
+  $('imgQuality').addEventListener('input', function () { $('imgQVal').textContent = this.value; });
+  $('imgRun').addEventListener('click', function () {
+    var file = $('imgFile').files[0];
+    if (!file) { show('imgOut', '先选一张图片', true); return; }
+    var maxW = parseInt($('imgMaxW').value, 10);
+    var format = $('imgFormat').value;
+    var quality = Number($('imgQuality').value) / 100;
+    var srcUrl = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(srcUrl);
+      var scale = maxW > 0 && img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      var ctx = canvas.getContext('2d');
+      if (format === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(function (blob) {
+        if (!blob) { show('imgOut', '处理失败（浏览器可能不支持该格式）', true); return; }
+        if (imgUrl) URL.revokeObjectURL(imgUrl);
+        imgUrl = URL.createObjectURL(blob);
+        var ext = format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg';
+        var dl = $('imgDownload');
+        dl.href = imgUrl;
+        dl.download = file.name.replace(/\.[^.]+$/, '') + '-compressed.' + ext;
+        dl.style.display = 'inline-block';
+        var prev = $('imgPreview');
+        prev.src = imgUrl;
+        prev.style.display = 'block';
+        function kb(bytes) { return (bytes / 1024).toFixed(1) + ' KB'; }
+        show('imgOut', '原图 ' + img.naturalWidth + '×' + img.naturalHeight + '，' + kb(file.size) +
+          '\n结果 ' + canvas.width + '×' + canvas.height + '，' + kb(blob.size) +
+          '（' + (blob.size < file.size ? '减小 ' + Math.round((1 - blob.size / file.size) * 100) + '%' : '未减小，可降低质量或宽度') + '）');
+      }, format, quality);
+    };
+    img.onerror = function () { URL.revokeObjectURL(srcUrl); show('imgOut', '图片读取失败', true); };
+    img.src = srcUrl;
+  });
+
+
+  // QR-START 二维码（字节模式，纠错等级 M，版本 1-10，固定掩码 0）
+  var QR_EC_PER_BLOCK_M = [10,16,26,18,24,16,18,22,22,26];
+  var QR_NUM_BLOCKS_M = [1,1,1,2,2,4,4,4,5,5];
+  var QR_ALIGN = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  var QR_GF_EXP = [], QR_GF_LOG = [];
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { QR_GF_EXP[i] = x; QR_GF_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (var j = 255; j < 512; j++) QR_GF_EXP[j] = QR_GF_EXP[j - 255];
+  })();
+  function qrGfMul(a, b) { return a === 0 || b === 0 ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]]; }
+  function qrRawModules(ver) {
+    var result = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) {
+      var numAlign = Math.floor(ver / 7) + 2;
+      result -= (25 * numAlign - 10) * numAlign - 55;
+      if (ver >= 7) result -= 36;
+    }
+    return result;
+  }
+  function qrDataCodewords(ver) {
+    return Math.floor(qrRawModules(ver) / 8) - QR_EC_PER_BLOCK_M[ver - 1] * QR_NUM_BLOCKS_M[ver - 1];
+  }
+  function qrRsRemainder(data, degree) {
+    var gen = [1];
+    for (var i = 0; i < degree; i++) {
+      var next = new Array(gen.length + 1).fill(0);
+      for (var j = 0; j < gen.length; j++) {
+        next[j] ^= gen[j];
+        next[j + 1] ^= qrGfMul(gen[j], QR_GF_EXP[i]);
+      }
+      gen = next;
+    }
+    var msg = data.concat(new Array(degree).fill(0));
+    for (var k = 0; k < data.length; k++) {
+      var coef = msg[k];
+      if (coef !== 0) {
+        for (var t = 1; t < gen.length; t++) msg[k + t] ^= qrGfMul(gen[t], coef);
+      }
+    }
+    return msg.slice(data.length);
+  }
+  function qrMatrix(text) {
+    var bytes = Array.from(new TextEncoder().encode(text));
+    var ver = 0, capBits = 0;
+    for (var v = 1; v <= 10; v++) {
+      var ccBits = v <= 9 ? 8 : 16;
+      if (4 + ccBits + bytes.length * 8 <= qrDataCodewords(v) * 8) { ver = v; break; }
+    }
+    if (!ver) throw new Error('内容太长（最多约 200 字节，中文约 65 字）');
+    capBits = qrDataCodewords(ver) * 8;
+    var bits = [];
+    function pushBits(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+    pushBits(0x4, 4);
+    pushBits(bytes.length, ver <= 9 ? 8 : 16);
+    bytes.forEach(function (b) { pushBits(b, 8); });
+    pushBits(0, Math.min(4, capBits - bits.length));
+    while (bits.length % 8) bits.push(0);
+    for (var pad = 0xec; bits.length < capBits; pad ^= 0xec ^ 0x11) pushBits(pad, 8);
+    var data = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var byte = 0;
+      for (var j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+      data.push(byte);
+    }
+    // 分块 + 纠错 + 交织
+    var numBlocks = QR_NUM_BLOCKS_M[ver - 1], ecLen = QR_EC_PER_BLOCK_M[ver - 1];
+    var rawCodewords = Math.floor(qrRawModules(ver) / 8);
+    var shortLen = Math.floor(rawCodewords / numBlocks);
+    var longBlocks = rawCodewords % numBlocks;
+    var blocks = [], pos = 0;
+    for (var b = 0; b < numBlocks; b++) {
+      var dataLen = shortLen - ecLen + (b >= numBlocks - longBlocks ? 1 : 0);
+      var blockData = data.slice(pos, pos + dataLen);
+      pos += dataLen;
+      blocks.push({ data: blockData, ec: qrRsRemainder(blockData, ecLen) });
+    }
+    var result = [];
+    var maxData = Math.max.apply(null, blocks.map(function (x) { return x.data.length; }));
+    for (var c = 0; c < maxData; c++) blocks.forEach(function (x) { if (c < x.data.length) result.push(x.data[c]); });
+    for (var e = 0; e < ecLen; e++) blocks.forEach(function (x) { result.push(x.ec[e]); });
+    // 画矩阵
+    var size = ver * 4 + 17;
+    var mod = [], fn = [];
+    for (var r = 0; r < size; r++) { mod.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+    function setFn(x, y, dark) {
+      if (x >= 0 && x < size && y >= 0 && y < size) { mod[y][x] = dark; fn[y][x] = true; }
+    }
+    function getBit(x, i) { return ((x >>> i) & 1) !== 0; }
+    for (var t2 = 0; t2 < size; t2++) { setFn(6, t2, t2 % 2 === 0); setFn(t2, 6, t2 % 2 === 0); }
+    function finder(cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var dist = Math.max(Math.abs(dx), Math.abs(dy));
+        setFn(cx + dx, cy + dy, dist !== 2 && dist !== 4);
+      }
+    }
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    var align = QR_ALIGN[ver - 1];
+    align.forEach(function (cy) { align.forEach(function (cx) {
+      var corner = (cx === align[0] && cy === align[0]) ||
+        (cx === align[0] && cy === align[align.length - 1]) ||
+        (cx === align[align.length - 1] && cy === align[0]);
+      if (corner) return;
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) {
+        setFn(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }
+    }); });
+    function drawFormat() {
+      var dataFmt = 0; // EC 等级 M 的 formatBits=0，掩码 0
+      var rem = dataFmt;
+      for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      var bitsFmt = ((dataFmt << 10) | rem) ^ 0x5412;
+      for (var a = 0; a <= 5; a++) setFn(8, a, getBit(bitsFmt, a));
+      setFn(8, 7, getBit(bitsFmt, 6));
+      setFn(8, 8, getBit(bitsFmt, 7));
+      setFn(7, 8, getBit(bitsFmt, 8));
+      for (var b2 = 9; b2 < 15; b2++) setFn(14 - b2, 8, getBit(bitsFmt, b2));
+      for (var c2 = 0; c2 < 8; c2++) setFn(size - 1 - c2, 8, getBit(bitsFmt, c2));
+      for (var d2 = 8; d2 < 15; d2++) setFn(8, size - 15 + d2, getBit(bitsFmt, d2));
+      setFn(8, size - 8, true);
+    }
+    drawFormat();
+    if (ver >= 7) {
+      var remV = ver;
+      for (var i3 = 0; i3 < 12; i3++) remV = (remV << 1) ^ ((remV >>> 11) * 0x1f25);
+      var bitsV = (ver << 12) | remV;
+      for (var k2 = 0; k2 < 18; k2++) {
+        var bitV = getBit(bitsV, k2);
+        setFn(size - 11 + k2 % 3, Math.floor(k2 / 3), bitV);
+        setFn(Math.floor(k2 / 3), size - 11 + k2 % 3, bitV);
+      }
+    }
+    // 填数据（之字形，掩码 0：(x+y) 偶数翻转）
+    var bitIdx = 0, totalBits = result.length * 8;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) {
+        for (var jj = 0; jj < 2; jj++) {
+          var x = right - jj;
+          var upward = ((right + 1) & 2) === 0;
+          var y = upward ? size - 1 - vert : vert;
+          if (!fn[y][x]) {
+            var dark = false;
+            if (bitIdx < totalBits) dark = getBit(result[bitIdx >>> 3], 7 - (bitIdx & 7));
+            bitIdx++;
+            if ((x + y) % 2 === 0) dark = !dark;
+            mod[y][x] = dark;
+          }
+        }
+      }
+    }
+    drawFormat();
+    return mod;
+  }
+  // QR-END
+  var qrUrl = null;
+  $('qrGen').addEventListener('click', function () {
+    var text = $('qrIn').value;
+    if (!text) { show('qrOut', '先输入文本或链接', true); return; }
+    try {
+      var matrix = qrMatrix(text);
+      var size = matrix.length, quiet = 4;
+      var target = Number($('qrSize').value);
+      var scale = Math.max(1, Math.floor(target / (size + quiet * 2)));
+      var canvas = $('qrCanvas');
+      canvas.width = canvas.height = (size + quiet * 2) * scale;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000';
+      for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+        if (matrix[y][x]) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+      }
+      canvas.style.display = 'inline-block';
+      canvas.toBlob(function (blob) {
+        if (qrUrl) URL.revokeObjectURL(qrUrl);
+        qrUrl = URL.createObjectURL(blob);
+        var dl = $('qrDownload');
+        dl.href = qrUrl;
+        dl.style.display = 'inline-block';
+      }, 'image/png');
+      show('qrOut', '已生成（版本 ' + ((size - 17) / 4) + '，' + size + '×' + size + ' 模块，' + canvas.width + 'px）');
+    } catch (e) { show('qrOut', e.message, true); }
+  });
+
+  // SQL 格式化
+  function sqlTokenize(sql) {
+    var tokens = [], i = 0;
+    while (i < sql.length) {
+      var c = sql[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (sql.startsWith('--', i) || c === '#') {
+        var e1 = sql.indexOf('\n', i); if (e1 === -1) e1 = sql.length;
+        tokens.push({ t: 'comment', v: sql.slice(i, e1) }); i = e1; continue;
+      }
+      if (sql.startsWith('/*', i)) {
+        var e2 = sql.indexOf('*/', i + 2); e2 = e2 === -1 ? sql.length : e2 + 2;
+        tokens.push({ t: 'comment', v: sql.slice(i, e2) }); i = e2; continue;
+      }
+      if (c === "'" || c === '"' || c === '`') {
+        var j = i + 1;
+        while (j < sql.length) {
+          if (sql[j] === c) { if (sql[j + 1] === c) { j += 2; continue; } j++; break; }
+          if (sql[j] === '\\') j++;
+          j++;
+        }
+        tokens.push({ t: 'string', v: sql.slice(i, j) }); i = j; continue;
+      }
+      if (c === '[') {
+        var e3 = sql.indexOf(']', i); e3 = e3 === -1 ? sql.length : e3 + 1;
+        tokens.push({ t: 'string', v: sql.slice(i, e3) }); i = e3; continue;
+      }
+      var word = /^[A-Za-z_][A-Za-z0-9_$]*/.exec(sql.slice(i));
+      if (word) { tokens.push({ t: 'word', v: word[0] }); i += word[0].length; continue; }
+      var num = /^[0-9]+(\.[0-9]+)?/.exec(sql.slice(i));
+      if (num) { tokens.push({ t: 'word', v: num[0] }); i += num[0].length; continue; }
+      var op = /^(>=|<=|<>|!=|==|\|\||::)/.exec(sql.slice(i));
+      if (op) { tokens.push({ t: 'op', v: op[0] }); i += op[0].length; continue; }
+      tokens.push({ t: 'op', v: c }); i++;
+    }
+    return tokens;
+  }
+  function sqlFormat(sql, upper) {
+    var KEYWORDS = ('SELECT FROM WHERE GROUP ORDER HAVING LIMIT OFFSET JOIN LEFT RIGHT INNER OUTER FULL CROSS ON ' +
+      'UNION ALL INTERSECT EXCEPT INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE VIEW INDEX DROP ALTER ADD ' +
+      'PRIMARY KEY NOT NULL DEFAULT AS AND OR IN IS LIKE BETWEEN EXISTS CASE WHEN THEN ELSE END DISTINCT ' +
+      'COUNT SUM AVG MAX MIN ASC DESC WITH RETURNING').split(' ');
+    var kw = {};
+    KEYWORDS.forEach(function (k) { kw[k] = true; });
+    var tokens = sqlTokenize(sql);
+    // 合并多词子句
+    var merged = [];
+    for (var i = 0; i < tokens.length; i++) {
+      var a = tokens[i], b = tokens[i + 1];
+      if (a.t === 'word' && b && b.t === 'word') {
+        var pair = (a.v + ' ' + b.v).toUpperCase();
+        if (['GROUP BY','ORDER BY','INSERT INTO','DELETE FROM','CREATE TABLE','LEFT JOIN','RIGHT JOIN',
+             'INNER JOIN','OUTER JOIN','FULL JOIN','CROSS JOIN','UNION ALL','PRIMARY KEY'].indexOf(pair) !== -1) {
+          merged.push({ t: 'word', v: pair }); i++; continue;
+        }
+      }
+      merged.push(a);
+    }
+    var NEWLINE = ['SELECT','FROM','WHERE','GROUP BY','ORDER BY','HAVING','LIMIT','OFFSET','JOIN','LEFT JOIN',
+      'RIGHT JOIN','INNER JOIN','OUTER JOIN','FULL JOIN','CROSS JOIN','UNION','UNION ALL','INTERSECT','EXCEPT',
+      'INSERT INTO','VALUES','UPDATE','SET','DELETE FROM','CREATE TABLE','WITH','RETURNING'];
+    var lines = [], cur = '', indent = 0, parenStack = [];
+    function flush() { if (cur.trim()) lines.push(cur.replace(/\s+$/, '')); cur = ''; }
+    function startLine(level) { flush(); cur = '  '.repeat(Math.max(0, level)); }
+    function append(text, spaceBefore) {
+      if (cur.trim() && spaceBefore) cur += ' ';
+      cur += text;
+    }
+    merged.forEach(function (tok, idx) {
+      var up = tok.t === 'word' ? tok.v.toUpperCase() : '';
+      var text = tok.t === 'word' && kw[up.split(' ')[0]] && upper ? up : tok.v;
+      var prev = merged[idx - 1];
+      if (tok.t === 'comment') { startLine(indent); append(tok.v, false); flush(); return; }
+      if (NEWLINE.indexOf(up) !== -1 && idx > 0) {
+        var lvl = up.indexOf('JOIN') !== -1 ? indent + 1 : indent;
+        startLine(lvl);
+        append(text, false);
+        return;
+      }
+      if (up === 'ON' && idx > 0) { startLine(indent + 2); append(text, false); return; }
+      if (up === 'AND' || up === 'OR') { startLine(indent + 1); append(text, false); return; }
+      if (tok.v === ',') {
+        cur += ',';
+        var inSelect = lines.concat([cur]).join('\n').lastIndexOf('SELECT') >
+          lines.concat([cur]).join('\n').lastIndexOf('FROM');
+        if (parenStack.length === 0 && inSelect) startLine(indent + 1);
+        return;
+      }
+      if (tok.v === '(') {
+        var prevUp = prev && prev.t === 'word' ? prev.v.toUpperCase().split(' ')[0] : '';
+        var isFunc = ['COUNT','SUM','AVG','MAX','MIN'].indexOf(prevUp) !== -1;
+        var noSpace = prev && prev.t === 'word' && (!kw[prevUp] || isFunc);
+        append('(', !noSpace && !!cur.trim());
+        var next = merged[idx + 1];
+        var isSubquery = !!(next && next.t === 'word' && next.v.toUpperCase() === 'SELECT');
+        parenStack.push({ indent: indent, subquery: isSubquery });
+        // 子查询：括号里是 SELECT 就换行缩进
+        if (isSubquery) { indent++; startLine(indent); }
+        return;
+      }
+      if (tok.v === ')') {
+        var frame = parenStack.length ? parenStack.pop() : { indent: 0, subquery: false };
+        indent = frame.indent;
+        if (frame.subquery) { startLine(indent); cur += ')'; }
+        else { cur = cur.replace(/\s+$/, '') + ')'; }
+        return;
+      }
+      if (tok.v === ';') { cur += ';'; flush(); return; }
+      if (tok.v === '.') { cur += '.'; return; }
+      var space = true;
+      if (prev && prev.v === '.') space = false;
+      if (prev && prev.v === '(') space = false;
+      append(text, space);
+    });
+    flush();
+    return lines.join('\n');
+  }
+  $('sqlFormat').addEventListener('click', function () {
+    var sql = $('sqlIn').value.trim();
+    if (!sql) { show('sqlOut', '先输入 SQL', true); return; }
+    show('sqlOut', sqlFormat(sql, $('sqlUpper').checked));
+  });
+
+  // JSON <-> CSV
+  function csvEscape(v) {
+    var s = v === null || v === undefined ? '' :
+      (typeof v === 'object' ? JSON.stringify(v) : String(v));
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function jsonToCsv(data) {
+    var rows = Array.isArray(data) ? data : [data];
+    if (!rows.length) throw new Error('空数组，没有可转换的数据');
+    rows.forEach(function (r) {
+      if (!r || typeof r !== 'object' || Array.isArray(r)) throw new Error('JSON 需为对象数组，如 [{"a":1},{"a":2}]');
+    });
+    var keys = [];
+    rows.forEach(function (r) { Object.keys(r).forEach(function (k) { if (keys.indexOf(k) === -1) keys.push(k); }); });
+    var lines = [keys.map(csvEscape).join(',')];
+    rows.forEach(function (r) { lines.push(keys.map(function (k) { return csvEscape(r[k]); }).join(',')); });
+    return lines.join('\n');
+  }
+  function parseCsv(text) {
+    var rows = [], row = [], field = '', inQuotes = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else field += c;
+      } else if (c === '"') inQuotes = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); field = '';
+        if (row.length > 1 || row[0] !== '') rows.push(row);
+        row = [];
+      } else field += c;
+    }
+    row.push(field);
+    if (row.length > 1 || row[0] !== '') rows.push(row);
+    return rows;
+  }
+  function csvToJson(text, infer) {
+    var rows = parseCsv(text.trim());
+    if (rows.length < 2) throw new Error('CSV 至少需要表头 + 一行数据');
+    var head = rows[0];
+    return rows.slice(1).map(function (r) {
+      var obj = {};
+      head.forEach(function (k, i) {
+        var v = r[i] === undefined ? '' : r[i];
+        if (infer) {
+          if (/^-?\d+$/.test(v)) v = parseInt(v, 10);
+          else if (/^-?\d+\.\d+$/.test(v)) v = parseFloat(v);
+          else if (v === 'true') v = true;
+          else if (v === 'false') v = false;
+          else if (v === 'null' || v === '') v = v === '' ? '' : null;
+        }
+        obj[k] = v;
+      });
+      return obj;
+    });
+  }
+  var jcUrl = null;
+  function jcShow(text, filename, mime) {
+    show('jcOut', text);
+    if (jcUrl) URL.revokeObjectURL(jcUrl);
+    jcUrl = URL.createObjectURL(new Blob([text], { type: mime + ';charset=utf-8' }));
+    var dl = $('jcDownload');
+    dl.href = jcUrl;
+    dl.download = filename;
+    dl.style.display = 'inline-block';
+  }
+  $('jcToCsv').addEventListener('click', function () {
+    try { jcShow(jsonToCsv(JSON.parse($('jcIn').value)), 'result.csv', 'text/csv'); }
+    catch (e) { show('jcOut', '转换失败：' + e.message, true); }
+  });
+  $('jcToJson').addEventListener('click', function () {
+    try { jcShow(JSON.stringify(csvToJson($('jcIn').value, $('jcInfer').checked), null, 2), 'result.json', 'application/json'); }
+    catch (e) { show('jcOut', '转换失败：' + e.message, true); }
+  });
+
+
+  // ZIP-START 读取 zip（docx 本质是 zip）
+  async function docxReadZip(buf) {
+    var view = new DataView(buf);
+    var bytes = new Uint8Array(buf);
+    var eocd = -1;
+    for (var i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd === -1) throw new Error('不是有效的 .docx 文件（找不到 zip 目录）');
+    var count = view.getUint16(eocd + 10, true);
+    var cdOffset = view.getUint32(eocd + 16, true);
+    var entries = new Map();
+    var pos = cdOffset;
+    var decoder = new TextDecoder();
+    for (var n = 0; n < count; n++) {
+      if (view.getUint32(pos, true) !== 0x02014b50) break;
+      var method = view.getUint16(pos + 10, true);
+      var compSize = view.getUint32(pos + 20, true);
+      var nameLen = view.getUint16(pos + 28, true);
+      var extraLen = view.getUint16(pos + 30, true);
+      var commentLen = view.getUint16(pos + 32, true);
+      var localOffset = view.getUint32(pos + 42, true);
+      var name = decoder.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+      var lNameLen = view.getUint16(localOffset + 26, true);
+      var lExtraLen = view.getUint16(localOffset + 28, true);
+      var dataStart = localOffset + 30 + lNameLen + lExtraLen;
+      var comp = bytes.subarray(dataStart, dataStart + compSize);
+      var data;
+      if (method === 0) {
+        data = comp.slice();
+      } else if (method === 8) {
+        if (typeof DecompressionStream === 'undefined') throw new Error('当前浏览器不支持解压 docx，请用新版 Chrome / Edge');
+        var stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        data = new Uint8Array(await new Response(stream).arrayBuffer());
+      } else {
+        throw new Error('不支持的 zip 压缩方式：' + method);
+      }
+      entries.set(name, data);
+      pos += 46 + nameLen + extraLen + commentLen;
+    }
+    return entries;
+  }
+  // ZIP-END
+
+  function wAttr(el, name) {
+    if (!el) return null;
+    return el.getAttribute('w:' + name) ||
+      el.getAttributeNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main', name);
+  }
+  function wChildren(el, name) {
+    return Array.from(el.childNodes).filter(function (c) { return c.localName === name; });
+  }
+  function wDesc(el, name) {
+    return Array.from(el.getElementsByTagNameNS('*', name));
+  }
+  function wFirst(el, name) {
+    var list = el ? wDesc(el, name) : [];
+    return list.length ? list[0] : null;
+  }
+
+  function docxParseStyles(entries) {
+    var styles = {};
+    var raw = entries.get('word/styles.xml');
+    if (!raw) return styles;
+    var doc = new DOMParser().parseFromString(new TextDecoder().decode(raw), 'application/xml');
+    wDesc(doc, 'style').forEach(function (st) {
+      var id = wAttr(st, 'styleId');
+      if (!id) return;
+      var nameEl = wFirst(st, 'name');
+      var rPr = wFirst(st, 'rPr');
+      var sz = rPr ? wFirst(rPr, 'sz') : null;
+      styles[id] = {
+        name: nameEl ? (wAttr(nameEl, 'val') || '') : '',
+        size: sz ? Number(wAttr(sz, 'val')) / 2 : null,
+        bold: !!(rPr && wFirst(rPr, 'b')),
+        italic: !!(rPr && wFirst(rPr, 'i'))
+      };
+    });
+    return styles;
+  }
+
+  function docxParagraph(p, styles, rels, entries) {
+    var pPr = wChildren(p, 'pPr')[0] || null;
+    var styleId = pPr && wFirst(pPr, 'pStyle') ? wAttr(wFirst(pPr, 'pStyle'), 'val') : null;
+    var style = (styleId && styles[styleId]) || {};
+    var styleName = (style.name || styleId || '').toLowerCase();
+    var heading = 0;
+    var hm = /heading\s*([1-6])|标题\s*([1-6])/.exec(styleName);
+    if (hm) heading = Number(hm[1] || hm[2]);
+    var isTitle = /title|标题$/.test(styleName) && !heading;
+    var jc = pPr && wFirst(pPr, 'jc') ? wAttr(wFirst(pPr, 'jc'), 'val') : null;
+    var bullet = !!(pPr && wFirst(pPr, 'numPr'));
+    var runs = [];
+    wDesc(p, 'r').forEach(function (r) {
+      var rPr = wChildren(r, 'rPr')[0] || null;
+      var sz = rPr ? wFirst(rPr, 'sz') : null;
+      var colorEl = rPr ? wFirst(rPr, 'color') : null;
+      var color = colorEl ? wAttr(colorEl, 'val') : null;
+      var runStyle = {
+        bold: !!(rPr && wFirst(rPr, 'b')) || !!style.bold || heading > 0 || isTitle,
+        italic: !!(rPr && wFirst(rPr, 'i')) || !!style.italic,
+        underline: !!(rPr && wFirst(rPr, 'u')),
+        size: sz ? Number(wAttr(sz, 'val')) / 2 :
+          (style.size || (isTitle ? 26 : heading ? [22, 18, 15, 13, 12, 12][heading - 1] : 12)),
+        color: color && color !== 'auto' ? '#' + color : '#16181d'
+      };
+      Array.from(r.childNodes).forEach(function (node) {
+        if (node.localName === 't') runs.push(Object.assign({ text: node.textContent }, runStyle));
+        else if (node.localName === 'tab') runs.push(Object.assign({ text: '    ' }, runStyle));
+        else if (node.localName === 'br' || node.localName === 'cr') runs.push(Object.assign({ text: '\n' }, runStyle));
+      });
+    });
+    if (bullet && runs.length) {
+      runs.unshift(Object.assign({}, runs[0], { text: '• ' }));
+    }
+    var images = [];
+    wDesc(p, 'blip').forEach(function (blip) {
+      var rid = blip.getAttribute('r:embed') ||
+        blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'embed');
+      var target = rid && rels[rid];
+      if (!target) return;
+      var path = target.startsWith('/') ? target.slice(1) :
+        target.startsWith('word/') ? target : 'word/' + target.replace(/^\.\//, '');
+      var data = entries.get(path);
+      if (!data) return;
+      var extent = wFirst(p, 'extent');
+      var wPt = extent ? Number(extent.getAttribute('cx')) / 12700 : 0;
+      var hPt = extent ? Number(extent.getAttribute('cy')) / 12700 : 0;
+      images.push({ data: data, widthPt: wPt, heightPt: hPt });
+    });
+    return {
+      type: 'p', runs: runs, heading: heading, isTitle: isTitle,
+      align: jc === 'center' ? 'center' : jc === 'right' ? 'right' : 'left',
+      images: images
+    };
+  }
+
+  function docxParse(entries) {
+    var raw = entries.get('word/document.xml');
+    if (!raw) throw new Error('docx 里没有 word/document.xml，可能不是 Word 文档');
+    var styles = docxParseStyles(entries);
+    var rels = {};
+    var relRaw = entries.get('word/_rels/document.xml.rels');
+    if (relRaw) {
+      var relDoc = new DOMParser().parseFromString(new TextDecoder().decode(relRaw), 'application/xml');
+      wDesc(relDoc, 'Relationship').forEach(function (rel) {
+        rels[rel.getAttribute('Id')] = rel.getAttribute('Target');
+      });
+    }
+    var doc = new DOMParser().parseFromString(new TextDecoder().decode(raw), 'application/xml');
+    var body = wFirst(doc, 'body');
+    if (!body) throw new Error('docx 内容为空');
+    var blocks = [];
+    Array.from(body.childNodes).forEach(function (node) {
+      if (node.localName === 'p') {
+        blocks.push(docxParagraph(node, styles, rels, entries));
+      } else if (node.localName === 'tbl') {
+        var grid = wDesc(node, 'gridCol').map(function (g) { return Number(wAttr(g, 'w')) || 0; });
+        var rows = wChildren(node, 'tr').map(function (tr) {
+          var isHeader = !!wFirst(tr, 'tblHeader');
+          var cells = wChildren(tr, 'tc').map(function (tc) {
+            return wChildren(tc, 'p').map(function (p) {
+              return docxParagraph(p, styles, rels, entries).runs.map(function (r) { return r.text; }).join('');
+            }).join('\n');
+          });
+          return { cells: cells, isHeader: isHeader };
+        });
+        if (rows.length) blocks.push({ type: 'table', rows: rows, grid: grid });
+      }
+    });
+    return blocks;
+  }
+
+  // PDF-START 把每页 JPEG 组装成 PDF
+  function pdfAssemble(jpegs, pageW, pageH, imgW, imgH) {
+    var enc = new TextEncoder();
+    var parts = [], offsets = [], length = 0;
+    function add(data) {
+      var bytes = typeof data === 'string' ? enc.encode(data) : data;
+      parts.push(bytes); length += bytes.length;
+    }
+    function obj(num, bodyParts) {
+      offsets[num] = length;
+      add(num + ' 0 obj\n');
+      bodyParts.forEach(add);
+      add('\nendobj\n');
+    }
+    add('%PDF-1.4\n');
+    var pageObjs = jpegs.map(function (_, i) { return 3 + i * 3; });
+    obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+    obj(2, ['<< /Type /Pages /Kids [' + pageObjs.map(function (n) { return n + ' 0 R'; }).join(' ') +
+      '] /Count ' + jpegs.length + ' >>']);
+    jpegs.forEach(function (jpeg, i) {
+      var pageNum = 3 + i * 3, contentNum = pageNum + 1, imageNum = pageNum + 2;
+      obj(pageNum, ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW + ' ' + pageH +
+        '] /Resources << /XObject << /Im0 ' + imageNum + ' 0 R >> >> /Contents ' + contentNum + ' 0 R >>']);
+      var content = 'q ' + pageW + ' 0 0 ' + pageH + ' 0 0 cm /Im0 Do Q';
+      obj(contentNum, ['<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream']);
+      obj(imageNum, ['<< /Type /XObject /Subtype /Image /Width ' + imgW + ' /Height ' + imgH +
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length +
+        ' >>\nstream\n', jpeg, '\nendstream']);
+    });
+    var xrefPos = length;
+    var total = 3 + jpegs.length * 3;
+    var xref = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (var n = 1; n < total; n++) {
+      xref += String(offsets[n]).padStart(10, '0') + ' 00000 n \n';
+    }
+    add(xref);
+    add('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  // PDF-END
+
+  async function docxToPdf(blocks) {
+    var PAGE_W = 595, PAGE_H = 842, MARGIN = 54, SCALE = 2;
+    var CONTENT_W = PAGE_W - MARGIN * 2;
+    var pages = [];
+    var canvas, ctx, y;
+    function newPage() {
+      canvas = document.createElement('canvas');
+      canvas.width = PAGE_W * SCALE;
+      canvas.height = PAGE_H * SCALE;
+      ctx = canvas.getContext('2d');
+      ctx.scale(SCALE, SCALE);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+      ctx.textBaseline = 'top';
+      pages.push({ canvas: canvas, ctx: ctx });
+      y = MARGIN;
+    }
+    function ensureSpace(h) {
+      if (y + h > PAGE_H - MARGIN && y > MARGIN) newPage();
+    }
+    function fontOf(run) {
+      return (run.italic ? 'italic ' : '') + (run.bold ? '700 ' : '400 ') + run.size +
+        'px "Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif';
+    }
+    function wrapRuns(runs, maxWidth) {
+      var lines = [], line = [], lineWidth = 0;
+      function pushLine() { lines.push({ segs: line, width: lineWidth }); line = []; lineWidth = 0; }
+      runs.forEach(function (run) {
+        var tokens = run.text.match(/[^\s\u3400-\u9fff]+|\s+|[\u3400-\u9fff]/g) || [];
+        tokens.forEach(function (token) {
+          if (token === '\n') { pushLine(); return; }
+          ctx.font = fontOf(run);
+          var w = ctx.measureText(token).width;
+          if (lineWidth + w > maxWidth && line.length && token.trim()) pushLine();
+          if (/^\s+$/.test(token) && line.length === 0) return;
+          var last = line[line.length - 1];
+          if (last && last.bold === run.bold && last.italic === run.italic &&
+              last.size === run.size && last.color === run.color && last.underline === run.underline) {
+            last.text += token;
+          } else {
+            line.push(Object.assign({}, run, { text: token }));
+          }
+          lineWidth += w;
+        });
+      });
+      if (line.length || !lines.length) pushLine();
+      return lines;
+    }
+    function drawParagraph(block) {
+      var hasText = block.runs.some(function (r) { return r.text.trim(); });
+      if (!hasText && !block.images.length) { y += 8; return; }
+      if (hasText) {
+        if (block.heading || block.isTitle) { ensureSpace(60); y += block.isTitle ? 6 : 14; }
+        var lines = wrapRuns(block.runs, CONTENT_W);
+        lines.forEach(function (line) {
+          var maxSize = Math.max.apply(null, line.segs.map(function (s) { return s.size; }).concat([12]));
+          var lineH = maxSize * 1.55;
+          ensureSpace(lineH);
+          var x = MARGIN;
+          if (block.align === 'center') x += (CONTENT_W - line.width) / 2;
+          if (block.align === 'right') x += CONTENT_W - line.width;
+          line.segs.forEach(function (seg) {
+            ctx.font = fontOf(seg);
+            ctx.fillStyle = seg.color;
+            ctx.fillText(seg.text, x, y + (lineH - seg.size) / 2);
+            var w = ctx.measureText(seg.text).width;
+            if (seg.underline) {
+              ctx.fillRect(x, y + (lineH + seg.size) / 2 + 2, w, 1);
+            }
+            x += w;
+          });
+          y += lineH;
+        });
+        y += block.heading || block.isTitle ? 10 : 6;
+      }
+      return block.images.reduce(function (chain, image) {
+        return chain.then(function () { return drawImage(image); });
+      }, Promise.resolve());
+    }
+    function drawImage(image) {
+      return new Promise(function (resolve) {
+        var url = URL.createObjectURL(new Blob([image.data]));
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          var w = image.widthPt > 0 ? Math.min(image.widthPt, CONTENT_W) : Math.min(img.naturalWidth, CONTENT_W);
+          var h = w * img.naturalHeight / img.naturalWidth;
+          if (h > PAGE_H - MARGIN * 2) { h = PAGE_H - MARGIN * 2; w = h * img.naturalWidth / img.naturalHeight; }
+          ensureSpace(h + 10);
+          ctx.drawImage(img, MARGIN + (CONTENT_W - w) / 2, y, w, h);
+          y += h + 10;
+          resolve();
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); resolve(); };
+        img.src = url;
+      });
+    }
+    function drawTable(block) {
+      var colCount = Math.max.apply(null, block.rows.map(function (r) { return r.cells.length; }));
+      var widths;
+      if (block.grid.length === colCount && block.grid.every(function (g) { return g > 0; })) {
+        var total = block.grid.reduce(function (a, b) { return a + b; }, 0);
+        widths = block.grid.map(function (g) { return CONTENT_W * g / total; });
+      } else {
+        widths = new Array(colCount).fill(CONTENT_W / colCount);
+      }
+      block.rows.forEach(function (row) {
+        var cellLines = row.cells.map(function (cell, ci) {
+          var runs = cell.split('\n').flatMap(function (part, pi, arr) {
+            var seg = { text: part, bold: row.isHeader, italic: false, underline: false, size: 11, color: '#16181d' };
+            return pi < arr.length - 1 ? [seg, Object.assign({}, seg, { text: '\n' })] : [seg];
+          });
+          return wrapRuns(runs, widths[ci] - 14);
+        });
+        var rowH = Math.max.apply(null, cellLines.map(function (l) { return l.length; })) * 17 + 12;
+        ensureSpace(rowH);
+        var x = MARGIN;
+        row.cells.forEach(function (_, ci) {
+          ctx.strokeStyle = '#c9c9c9';
+          ctx.lineWidth = 0.7;
+          if (row.isHeader) { ctx.fillStyle = '#f0efe9'; ctx.fillRect(x, y, widths[ci], rowH); }
+          ctx.strokeRect(x, y, widths[ci], rowH);
+          cellLines[ci].forEach(function (line, li) {
+            var cx = x + 7;
+            line.segs.forEach(function (seg) {
+              ctx.font = fontOf(seg);
+              ctx.fillStyle = seg.color;
+              ctx.fillText(seg.text, cx, y + 6 + li * 17);
+              cx += ctx.measureText(seg.text).width;
+            });
+          });
+          x += widths[ci];
+        });
+        y += rowH;
+      });
+      y += 12;
+    }
+    newPage();
+    for (var i = 0; i < blocks.length; i++) {
+      if (blocks[i].type === 'table') drawTable(blocks[i]);
+      else await drawParagraph(blocks[i]);
+    }
+    pages.forEach(function (page, idx) {
+      page.ctx.font = '400 9px "Microsoft YaHei",sans-serif';
+      page.ctx.fillStyle = '#999999';
+      var label = '— ' + (idx + 1) + ' —';
+      page.ctx.fillText(label, (PAGE_W - page.ctx.measureText(label).width) / 2, PAGE_H - 34);
+    });
+    var jpegs = [];
+    for (var p = 0; p < pages.length; p++) {
+      var blob = await new Promise(function (resolve) { pages[p].canvas.toBlob(resolve, 'image/jpeg', 0.9); });
+      jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+    }
+    return { blob: pdfAssemble(jpegs, PAGE_W, PAGE_H, PAGE_W * SCALE, PAGE_H * SCALE), pages: pages.length };
+  }
+
+  var pdfUrl = null;
+  $('docxConvert').addEventListener('click', async function () {
+    var file = $('docxFile').files[0];
+    if (!file) { show('docxOut', '先选一个 .docx 文件', true); return; }
+    if (!/\.docx$/i.test(file.name)) { show('docxOut', '只支持 .docx，老格式 .doc 请先在 Word 里另存为 .docx', true); return; }
+    var btn = $('docxConvert');
+    btn.disabled = true;
+    btn.textContent = '转换中…';
+    try {
+      var entries = await docxReadZip(await file.arrayBuffer());
+      var blocks = docxParse(entries);
+      var result = await docxToPdf(blocks);
+      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+      pdfUrl = URL.createObjectURL(result.blob);
+      var dl = $('pdfDownload');
+      dl.href = pdfUrl;
+      dl.download = file.name.replace(/\.docx$/i, '') + '.pdf';
+      dl.style.display = 'inline-block';
+      show('docxOut', '转换完成：共 ' + result.pages + ' 页，PDF 大小 ' +
+        (result.blob.size / 1024).toFixed(1) + ' KB。点「下载 PDF」保存。');
+    } catch (e) {
+      show('docxOut', '转换失败：' + e.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '转换为 PDF';
+    }
+  });
+
 
   // 卡片 + 弹窗
   var overlay = $('modalOverlay');
