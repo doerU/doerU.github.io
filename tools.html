@@ -56,13 +56,45 @@
   }
   h1{margin:0 0 14px;font-size:clamp(36px,6vw,56px);letter-spacing:-.03em;line-height:1.15}
   .hero p{margin:0;color:var(--muted);font-size:17px;max-width:640px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:40px 0 64px}
-  .tool{
-    background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px;
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:40px 0 64px}
+  .card{
+    text-align:left;background:var(--surface);color:var(--text);
+    border:1px solid var(--line);border-radius:20px;padding:26px;cursor:pointer;
+    font:inherit;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
   }
-  .tool.wide{grid-column:1/-1}
-  .tool h2{margin:0 0 6px;font-size:19px}
-  .tool .desc{margin:0 0 16px;color:var(--muted);font-size:14px}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:transparent}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .card .icon{
+    width:52px;height:52px;border-radius:16px;background:var(--accent-soft);
+    display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px;
+  }
+  .card h2{margin:0 0 6px;font-size:19px}
+  .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+  .card .open{margin-top:16px;color:var(--accent);font-size:14px;font-weight:650}
+  .modal-overlay{
+    position:fixed;inset:0;z-index:50;display:none;
+    align-items:center;justify-content:center;padding:18px;
+    background:rgba(10,11,14,.48);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .modal-overlay.open{display:flex}
+  .modal-card{
+    position:relative;background:var(--surface);color:var(--text);
+    border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    width:min(760px,100%);max-height:88vh;overflow-y:auto;padding:34px;
+    animation:pop .18s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.modal-card{animation:none}.card{transition:none}}
+  .modal-close{
+    position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;
+    border:1px solid var(--line);background:var(--bg);color:var(--text);
+    font-size:15px;cursor:pointer;line-height:1;
+  }
+  .modal-close:hover{border-color:var(--accent);color:var(--accent)}
+  .tool-panel[hidden]{display:none}
+  .tool-panel h2{margin:0 44px 6px 0;font-size:24px;letter-spacing:-.02em}
+  .tool-panel .desc{margin:0 0 18px;color:var(--muted);font-size:14px}
   textarea,input[type="text"],input[type="datetime-local"]{
     width:100%;background:var(--code-bg);color:var(--text);
     border:1px solid var(--line);border-radius:12px;padding:12px 14px;
@@ -92,6 +124,7 @@
   footer a:hover{color:var(--accent)}
   @media (max-width:760px){
     .grid{grid-template-columns:1fr}
+    .modal-card{padding:26px 20px}
     .nav-links a:not(.active){display:none}
   }
 </style>
@@ -115,12 +148,53 @@
   <div class="hero">
     <span class="eyebrow">TOOLS</span>
     <h1>工具箱</h1>
-    <p>平时顺手要用的小工具，放这里随取随用。全部在你的浏览器本地运行，输入的内容不会上传到任何服务器。</p>
+    <p>平时顺手要用的小工具，点击卡片打开。全部在你的浏览器本地运行，输入的内容不会上传到任何服务器。</p>
   </div>
 
-  <div class="grid">
+  <div class="grid" id="toolCards">
+    <button class="card" type="button" data-tool="json">
+      <div class="icon">{ }</div>
+      <h2>JSON 格式化</h2>
+      <p>美化、压缩、校验 JSON。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="timestamp">
+      <div class="icon">🕐</div>
+      <h2>时间戳转换</h2>
+      <p>秒 / 毫秒时间戳与日期互转。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="uuid">
+      <div class="icon">🔑</div>
+      <h2>UUID 生成</h2>
+      <p>一次生成 5 个 UUID。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="base64">
+      <div class="icon">🔤</div>
+      <h2>Base64 编解码</h2>
+      <p>支持中文的 Base64 编解码。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="url">
+      <div class="icon">🔗</div>
+      <h2>URL 编解码</h2>
+      <p>URL 参数的编码与解码。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+    <button class="card" type="button" data-tool="sha256">
+      <div class="icon">🛡️</div>
+      <h2>SHA-256</h2>
+      <p>计算文本的 SHA-256 哈希。</p>
+      <div class="open">打开工具 →</div>
+    </button>
+  </div>
 
-    <section class="tool wide">
+  <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="工具">
+      <button class="modal-close" id="modalClose" type="button" aria-label="关闭">✕</button>
+
+    <section class="tool-panel" data-panel="json" hidden>
       <h2>JSON 格式化</h2>
       <p class="desc">粘贴 JSON，一键美化、压缩或校验。</p>
       <textarea id="jsonIn" rows="6" placeholder='{"hello":"world"}' spellcheck="false"></textarea>
@@ -132,7 +206,7 @@
       <div class="out" id="jsonOut"></div>
     </section>
 
-    <section class="tool">
+    <section class="tool-panel" data-panel="timestamp" hidden>
       <h2>时间戳转换</h2>
       <p class="desc">秒 / 毫秒时间戳与日期互转（本地时区）。</p>
       <div class="row">
@@ -147,7 +221,7 @@
       <div class="out" id="tsOut"></div>
     </section>
 
-    <section class="tool">
+    <section class="tool-panel" data-panel="uuid" hidden>
       <h2>UUID 生成</h2>
       <p class="desc">一次生成 5 个，点复制拿走。</p>
       <div class="row">
@@ -157,7 +231,7 @@
       <div class="out" id="uuidOut"></div>
     </section>
 
-    <section class="tool">
+    <section class="tool-panel" data-panel="base64" hidden>
       <h2>Base64 编解码</h2>
       <p class="desc">支持中文（UTF-8）。</p>
       <textarea id="b64In" rows="4" placeholder="输入文本或 Base64" spellcheck="false"></textarea>
@@ -169,7 +243,7 @@
       <div class="out" id="b64Out"></div>
     </section>
 
-    <section class="tool">
+    <section class="tool-panel" data-panel="url" hidden>
       <h2>URL 编解码</h2>
       <p class="desc">encodeURIComponent / decodeURIComponent。</p>
       <textarea id="urlIn" rows="4" placeholder="输入 URL 或编码后的字符串" spellcheck="false"></textarea>
@@ -181,7 +255,7 @@
       <div class="out" id="urlOut"></div>
     </section>
 
-    <section class="tool wide">
+    <section class="tool-panel" data-panel="sha256" hidden>
       <h2>SHA-256</h2>
       <p class="desc">计算文本的 SHA-256 哈希（小写十六进制）。</p>
       <textarea id="shaIn" rows="3" placeholder="输入要计算哈希的文本" spellcheck="false"></textarea>
@@ -192,6 +266,7 @@
       <div class="out" id="shaOut"></div>
     </section>
 
+    </div>
   </div>
 </main>
 
@@ -324,6 +399,38 @@
       show('shaOut', hex);
     });
   });
+
+  // 卡片 + 弹窗
+  var overlay = $('modalOverlay');
+  var lastCard = null;
+  function openTool(key, card) {
+    var panel = document.querySelector('[data-panel="' + key + '"]');
+    if (!panel) return;
+    document.querySelectorAll('.tool-panel').forEach(function (el) { el.hidden = el !== panel; });
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    lastCard = card || null;
+    try { history.replaceState(null, '', '#' + key); } catch (e) {}
+    var first = panel.querySelector('textarea, input');
+    (first || $('modalClose')).focus();
+  }
+  function closeTool() {
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (lastCard) lastCard.focus();
+  }
+  document.querySelectorAll('.card[data-tool]').forEach(function (card) {
+    card.addEventListener('click', function () { openTool(card.getAttribute('data-tool'), card); });
+  });
+  $('modalClose').addEventListener('click', closeTool);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeTool(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlay.classList.contains('open')) closeTool();
+  });
+  if (location.hash.length > 1) openTool(location.hash.slice(1), null);
 </script>
 </body>
 </html>
