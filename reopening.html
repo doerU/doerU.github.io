@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <title>十年后，重新开张｜doerU</title>
 <meta name="description" content="这个站 2016 年建起来，沉睡了十年。今天翻新首页，重新开张。">
 <meta property="og:type" content="article">
@@ -12,19 +14,21 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
 <style>
   :root{
+    color-scheme:light;
     --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
     --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
   }
   [data-theme="dark"]{
+    color-scheme:dark;
     --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
     --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
   }
   *{box-sizing:border-box}
+  html{background:var(--bg)}
   body{
     margin:0;background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     line-height:1.85;-webkit-font-smoothing:antialiased;
-    transition:background .3s ease,color .3s ease;
   }
   a{color:inherit;text-decoration:none}
   .wrap{max-width:760px;margin:0 auto;padding:0 24px}
@@ -127,15 +131,8 @@
 </footer>
 
 <script>
-  var root = document.documentElement;
-  var saved = null;
-  try { saved = localStorage.getItem('theme'); } catch (e) {}
-  if (saved) {
-    root.setAttribute('data-theme', saved);
-  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    root.setAttribute('data-theme', 'dark');
-  }
   document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
     var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (e) {}
