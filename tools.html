@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>工具箱｜doerU</title>
+<meta name="description" content="doerU 的在线小工具：JSON 格式化、时间戳转换、Base64、URL 编解码、UUID、SHA-256。全部在浏览器本地运行，不上传数据。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="工具箱｜doerU">
+<meta property="og:url" content="https://doeru.github.io/tools.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8; --code-bg:#efeee9;
+    --shadow:0 18px 50px rgba(22,24,29,.08);
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18; --code-bg:#1c2027;
+    --shadow:0 18px 50px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover,.nav-links a.active{color:var(--accent)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  .hero{padding:64px 0 8px}
+  .eyebrow{
+    display:inline-block;font-size:13px;font-weight:700;letter-spacing:.14em;
+    color:var(--accent);background:var(--accent-soft);
+    padding:5px 12px;border-radius:999px;margin-bottom:20px;
+  }
+  h1{margin:0 0 14px;font-size:clamp(36px,6vw,56px);letter-spacing:-.03em;line-height:1.15}
+  .hero p{margin:0;color:var(--muted);font-size:17px;max-width:640px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:40px 0 64px}
+  .tool{
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px;
+  }
+  .tool.wide{grid-column:1/-1}
+  .tool h2{margin:0 0 6px;font-size:19px}
+  .tool .desc{margin:0 0 16px;color:var(--muted);font-size:14px}
+  textarea,input[type="text"],input[type="datetime-local"]{
+    width:100%;background:var(--code-bg);color:var(--text);
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;
+    outline:none;resize:vertical;
+  }
+  textarea:focus,input:focus{border-color:var(--accent)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+  .row input{flex:1;min-width:160px;width:auto}
+  button.act{
+    border:1px solid var(--line);background:var(--bg);color:var(--text);
+    padding:9px 18px;border-radius:999px;font-size:14px;font-weight:650;cursor:pointer;
+  }
+  button.act:hover{border-color:var(--accent);color:var(--accent)}
+  button.act.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+  button.act.primary:hover{opacity:.85;color:var(--bg)}
+  .out{
+    margin-top:14px;background:var(--code-bg);border:1px dashed var(--line);
+    border-radius:12px;padding:12px 14px;font-size:14px;min-height:48px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    white-space:pre-wrap;word-break:break-all;
+  }
+  .out:empty::before{content:"结果会显示在这里";color:var(--muted)}
+  .out.err{color:var(--accent);border-color:var(--accent)}
+  footer{padding:10px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+  @media (max-width:760px){
+    .grid{grid-template-columns:1fr}
+    .nav-links a:not(.active){display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/tools.html" class="active">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <span class="eyebrow">TOOLS</span>
+    <h1>工具箱</h1>
+    <p>平时顺手要用的小工具，放这里随取随用。全部在你的浏览器本地运行，输入的内容不会上传到任何服务器。</p>
+  </div>
+
+  <div class="grid">
+
+    <section class="tool wide">
+      <h2>JSON 格式化</h2>
+      <p class="desc">粘贴 JSON，一键美化、压缩或校验。</p>
+      <textarea id="jsonIn" rows="6" placeholder='{"hello":"world"}' spellcheck="false"></textarea>
+      <div class="row">
+        <button class="act primary" id="jsonPretty" type="button">格式化</button>
+        <button class="act" id="jsonMin" type="button">压缩</button>
+        <button class="act" data-copy="jsonOut" type="button">复制结果</button>
+      </div>
+      <div class="out" id="jsonOut"></div>
+    </section>
+
+    <section class="tool">
+      <h2>时间戳转换</h2>
+      <p class="desc">秒 / 毫秒时间戳与日期互转（本地时区）。</p>
+      <div class="row">
+        <input type="text" id="tsIn" placeholder="如 1797821512" inputmode="numeric">
+        <button class="act primary" id="tsToDate" type="button">转日期</button>
+        <button class="act" id="tsNow" type="button">现在</button>
+      </div>
+      <div class="row">
+        <input type="datetime-local" id="dateIn" step="1">
+        <button class="act" id="dateToTs" type="button">转时间戳</button>
+      </div>
+      <div class="out" id="tsOut"></div>
+    </section>
+
+    <section class="tool">
+      <h2>UUID 生成</h2>
+      <p class="desc">一次生成 5 个，点复制拿走。</p>
+      <div class="row">
+        <button class="act primary" id="uuidGen" type="button">生成</button>
+        <button class="act" data-copy="uuidOut" type="button">复制结果</button>
+      </div>
+      <div class="out" id="uuidOut"></div>
+    </section>
+
+    <section class="tool">
+      <h2>Base64 编解码</h2>
+      <p class="desc">支持中文（UTF-8）。</p>
+      <textarea id="b64In" rows="4" placeholder="输入文本或 Base64" spellcheck="false"></textarea>
+      <div class="row">
+        <button class="act primary" id="b64Enc" type="button">编码</button>
+        <button class="act" id="b64Dec" type="button">解码</button>
+        <button class="act" data-copy="b64Out" type="button">复制结果</button>
+      </div>
+      <div class="out" id="b64Out"></div>
+    </section>
+
+    <section class="tool">
+      <h2>URL 编解码</h2>
+      <p class="desc">encodeURIComponent / decodeURIComponent。</p>
+      <textarea id="urlIn" rows="4" placeholder="输入 URL 或编码后的字符串" spellcheck="false"></textarea>
+      <div class="row">
+        <button class="act primary" id="urlEnc" type="button">编码</button>
+        <button class="act" id="urlDec" type="button">解码</button>
+        <button class="act" data-copy="urlOut" type="button">复制结果</button>
+      </div>
+      <div class="out" id="urlOut"></div>
+    </section>
+
+    <section class="tool wide">
+      <h2>SHA-256</h2>
+      <p class="desc">计算文本的 SHA-256 哈希（小写十六进制）。</p>
+      <textarea id="shaIn" rows="3" placeholder="输入要计算哈希的文本" spellcheck="false"></textarea>
+      <div class="row">
+        <button class="act primary" id="shaCalc" type="button">计算</button>
+        <button class="act" data-copy="shaOut" type="button">复制结果</button>
+      </div>
+      <div class="out" id="shaOut"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  function $(id) { return document.getElementById(id); }
+  function show(id, text, isErr) {
+    var el = $(id);
+    el.textContent = text;
+    el.classList.toggle('err', !!isErr);
+  }
+
+  // 复制按钮
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = $(btn.getAttribute('data-copy')).textContent;
+      if (!text) return;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '已复制 ✓';
+        setTimeout(function () { btn.textContent = old; }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      }
+    });
+  });
+
+  // JSON
+  function parseJson() { return JSON.parse($('jsonIn').value); }
+  $('jsonPretty').addEventListener('click', function () {
+    try { show('jsonOut', JSON.stringify(parseJson(), null, 2)); }
+    catch (e) { show('jsonOut', 'JSON 不合法：' + e.message, true); }
+  });
+  $('jsonMin').addEventListener('click', function () {
+    try { show('jsonOut', JSON.stringify(parseJson())); }
+    catch (e) { show('jsonOut', 'JSON 不合法：' + e.message, true); }
+  });
+
+  // 时间戳
+  function fmtDate(d) {
+    function p(n) { return String(n).padStart(2, '0'); }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+      ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  $('tsToDate').addEventListener('click', function () {
+    var v = $('tsIn').value.trim();
+    if (!/^-?\d+$/.test(v)) { show('tsOut', '请输入纯数字时间戳', true); return; }
+    var n = Number(v);
+    var ms = v.replace('-', '').length <= 10 ? n * 1000 : n;
+    var d = new Date(ms);
+    if (isNaN(d.getTime())) { show('tsOut', '时间戳超出范围', true); return; }
+    show('tsOut', fmtDate(d) + '\n秒：' + Math.floor(ms / 1000) + '　毫秒：' + ms);
+  });
+  $('tsNow').addEventListener('click', function () {
+    var now = Date.now();
+    $('tsIn').value = Math.floor(now / 1000);
+    show('tsOut', fmtDate(new Date(now)) + '\n秒：' + Math.floor(now / 1000) + '　毫秒：' + now);
+  });
+  $('dateToTs').addEventListener('click', function () {
+    var v = $('dateIn').value;
+    if (!v) { show('tsOut', '先选一个日期时间', true); return; }
+    var ms = new Date(v).getTime();
+    show('tsOut', '秒：' + Math.floor(ms / 1000) + '\n毫秒：' + ms);
+  });
+
+  // UUID
+  $('uuidGen').addEventListener('click', function () {
+    var list = [];
+    for (var i = 0; i < 5; i++) {
+      if (crypto.randomUUID) {
+        list.push(crypto.randomUUID());
+      } else {
+        list.push('xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+          var r = Math.random() * 16 | 0;
+          return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+        }));
+      }
+    }
+    show('uuidOut', list.join('\n'));
+  });
+
+  // Base64（UTF-8 安全）
+  $('b64Enc').addEventListener('click', function () {
+    try {
+      var bytes = new TextEncoder().encode($('b64In').value);
+      var bin = '';
+      bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+      show('b64Out', btoa(bin));
+    } catch (e) { show('b64Out', '编码失败：' + e.message, true); }
+  });
+  $('b64Dec').addEventListener('click', function () {
+    try {
+      var bin = atob($('b64In').value.trim());
+      var bytes = Uint8Array.from(bin, function (c) { return c.charCodeAt(0); });
+      show('b64Out', new TextDecoder().decode(bytes));
+    } catch (e) { show('b64Out', '不是合法的 Base64', true); }
+  });
+
+  // URL
+  $('urlEnc').addEventListener('click', function () {
+    show('urlOut', encodeURIComponent($('urlIn').value));
+  });
+  $('urlDec').addEventListener('click', function () {
+    try { show('urlOut', decodeURIComponent($('urlIn').value.trim())); }
+    catch (e) { show('urlOut', '解码失败：不是合法的 URL 编码', true); }
+  });
+
+  // SHA-256
+  $('shaCalc').addEventListener('click', function () {
+    if (!crypto.subtle) { show('shaOut', '当前环境不支持 Web Crypto', true); return; }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode($('shaIn').value)).then(function (buf) {
+      var hex = Array.from(new Uint8Array(buf)).map(function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+      show('shaOut', hex);
+    });
+  });
+</script>
+</body>
+</html>
