@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>十年后，重新开张｜doerU</title>
+<meta name="description" content="这个站 2016 年建起来，沉睡了十年。今天翻新首页，重新开张。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="十年后，重新开张">
+<meta property="og:description" content="做一个行动的人——先从把这个站重新开起来开始。">
+<meta property="og:url" content="https://doeru.github.io/reopening.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+  }
+  [data-theme="dark"]{
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+    transition:background .3s ease,color .3s ease;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(34px,6vw,52px);line-height:1.2;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  blockquote{
+    margin:36px 0;padding:6px 0 6px 22px;border-left:4px solid var(--accent);
+    font-size:20px;font-weight:650;line-height:1.6;
+  }
+  article ul{margin:0 0 24px;padding-left:24px;font-size:18px}
+  article li{margin-bottom:10px}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>十年后，重新开张</h1>
+    <div class="meta">2026-12-21 · doerU<span class="tag">随手记</span></div>
+
+    <p>这个站是 2016 年 6 月建起来的。那时候我刚学会用 Hexo，写下的<a class="inline" href="/myFirst.html">第一篇 blog</a>只有一句话：It works. 然后又把这句话复制了八遍——站跑起来了，就够兴奋了。</p>
+
+    <p>再后来，站就一直停在那儿。首页挂着 Hexo 默认的 Hello World，一挂就是十年。域名没过期，仓库还在，只是没人更新。它像一间装修到一半的店，招牌都挂好了，就是没开张。</p>
+
+    <h2>为什么一直没写</h2>
+
+    <p>说到底不是没东西可写。这些年写了不少代码，踩过不少坑，也攒了一些真正验证过的方法。只是每次想写，都觉得「等有空了整理一篇完整的」——然后就没有然后了。</p>
+
+    <blockquote>想法不落地，就只是想法。</blockquote>
+
+    <p>站名里那句「做一个行动的人」，这十年里多少有点打脸。所以这次不等了：先把首页翻新了，把这篇文章发出来，完整不完整，以后再说。</p>
+
+    <h2>这次翻新了什么</h2>
+
+    <p>新版首页是我和 AI 助手 Muse 一起弄的——2016 年建站要自己查 Hexo 命令，2026 年已经可以让 AI 帮我写页面、推 GitHub 了。技术变了，但标准没变：页面要快、手机上要能看、旧文章的链接一个都不能丢。所以三篇 2016 年的旧文都还在原来的地址上。</p>
+
+    <h2>接下来写什么</h2>
+
+    <ul>
+      <li>工作中真正验证过的方法和结论，不写没跑通的东西；</li>
+      <li>好用的工具和自动化，目标是少做重复劳动；</li>
+      <li>踩过的坑，写下来，下次绕开。</li>
+    </ul>
+
+    <p>不求高产。只求每篇都是真做过、真验证过的。</p>
+
+    <p>十年后，重新开张。这次，希望招牌下面的店是真的在营业。</p>
+
+    <div class="sign">— doerU，2026 年冬</div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem('theme'); } catch (e) {}
+  if (saved) {
+    root.setAttribute('data-theme', saved);
+  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    root.setAttribute('data-theme', 'dark');
+  }
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
