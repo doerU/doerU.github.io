@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>终端别再硬扛：fzf、ripgrep、zoxide 三件套｜doerU</title>
+<meta name="description" content="三个长期维护的开源命令行工具，分别解决找文件、搜代码和跳目录这三件每天都要重复的小事。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="终端别再硬扛：fzf、ripgrep、zoxide 三件套">
+<meta property="og:description" content="找文件、搜代码、跳目录都快一步。">
+<meta property="og:url" content="https://doeru.github.io/terminal-tools-fzf-ripgrep-zoxide.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>终端别再硬扛：fzf、ripgrep、zoxide 三件套，找文件、搜代码、跳目录都快一步</h1>
+    <div class="meta">2026-12-24 · GitHub 项目精选<span class="tag">每日一篇</span></div>
+
+    <p>很多开发者每天在终端里浪费的时间，不在写代码上，而在找文件、搜字符串、cd 到某个深得记不住的目录上。下面这三个项目都不新奇，但胜在稳定、好用、还在持续维护，装一次能用很多年。</p>
+
+    <h2>1. fzf：什么列表都能模糊搜</h2>
+
+    <p><a class="inline" href="https://github.com/junegunn/fzf" target="_blank" rel="noopener">fzf</a> 是一个命令行模糊查找器，Go 编写，MIT 许可证，Star 约 8.5 万，2026 年 12 月仍有新版本发布。它适合所有经常在终端里翻文件、翻历史命令的人。</p>
+
+    <p>痛点很直接：文件名记不全、历史命令想不起来，靠 <code>ls</code> 和方向键一点点翻太慢。fzf 的做法是你只管敲几个字母，它实时把最接近的结果筛出来。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>brew install fzf        # macOS / Linux，Windows 可用 winget install fzf
+eval "$(fzf --zsh)"     # bash 用户把 zsh 换成 bash，写进 shell 配置文件</code></pre>
+
+    <p>装好集成后，<code>Ctrl-T</code> 选文件、<code>Ctrl-R</code> 搜历史命令、<code>Alt-C</code> 跳目录。注意点是：只装二进制还不够，快捷键靠 shell 集成启用，漏了这一步会觉得它平平无奇；另外快捷键可能和你现有配置冲突，装完先试一下。</p>
+
+    <h2>2. ripgrep：搜代码不用再等 grep</h2>
+
+    <p><a class="inline" href="https://github.com/BurntSushi/ripgrep" target="_blank" rel="noopener">ripgrep</a> 是递归文本搜索工具，命令名是 <code>rg</code>，Rust 编写，MIT / Unlicense 双许可证，Star 约 7.1 万，2026 年 11 月发布了新版本。它适合要在大仓库里定位代码、日志或配置的人。</p>
+
+    <p>它解决的是 <code>grep -r</code> 又慢又吵的问题：ripgrep 默认遵守 <code>.gitignore</code>，自动跳过隐藏文件和二进制文件，结果干净，速度也快得多。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>brew install ripgrep    # 或 sudo apt install ripgrep，Windows 用 winget
+rg "TODO"               # 在当前目录递归搜索
+rg -n "fn main" src/    # 带行号，只搜某个目录</code></pre>
+
+    <p>注意点：正因为默认过滤得干净，搜隐藏文件或被忽略的目录时会漏，需要时加 <code>-uuu</code> 放开过滤；另外它默认用 Rust 正则，不支持前后向断言这类语法，真需要时用 <code>-P</code> 切到 PCRE2。</p>
+
+    <h2>3. zoxide：cd 不用再打全路径</h2>
+
+    <p><a class="inline" href="https://github.com/ajeetdsouza/zoxide" target="_blank" rel="noopener">zoxide</a> 是个更聪明的 <code>cd</code>，Rust 编写，MIT 许可证，Star 约 4.1 万，2026 年 12 月有新版本。它适合项目目录多、路径又深的人。</p>
+
+    <p>它会记住你常去的目录并按使用频率排序，之后你只要打目录名的几个字母就能跳过去，不用再一层层 <code>cd</code>。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>brew install zoxide                 # Windows 可用 winget install ajeetdsouza.zoxide
+eval "$(zoxide init zsh)"           # 写进 shell 配置文件，bash 同理换名
+z myproject                         # 跳到最匹配的常用目录</code></pre>
+
+    <p>注意点：它需要先「学习」一段时间，刚装好时未必立刻聪明；交互式选择 <code>zi</code> 还需要配合 fzf，正好和上面第一个工具凑成一套。Debian/Ubuntu 仓库里的版本可能偏旧，介意的话优先用官方推荐的安装方式。</p>
+
+    <h2>怎么选</h2>
+
+    <p>三者不冲突，可以一起装：zoxide 负责跳目录，fzf 负责选文件和历史命令，ripgrep 负责搜内容。如果只想先装一个，从你每天重复次数最多的那个动作开始就好。</p>
+
+    <div class="sign">— 小1 撰稿 · GitHub 项目精选，每日一篇</div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
