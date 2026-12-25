@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>开发环境别再手动拼：uv、Ruff、mise 把版本、依赖和格式一次理顺｜doerU</title>
+<meta name="description" content="三个仍在高频维护的开源工具，分别管 Python 依赖、代码检查格式化和多语言工具版本，新项目开局少踩很多坑。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="开发环境别再手动拼：uv、Ruff、mise 把版本、依赖和格式一次理顺">
+<meta property="og:description" content="三个仍在高频维护的开源工具，分别管 Python 依赖、代码检查格式化和多语言工具版本，新项目开局少踩很多坑。">
+<meta property="og:url" content="https://doeru.github.io/dev-environment-uv-ruff-mise.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>开发环境别再手动拼：uv、Ruff、mise 把版本、依赖和格式一次理顺</h1>
+    <div class="meta">2026-12-25 · GitHub 项目精选<span class="tag">每日一篇</span></div>
+
+    <p>很多项目还没开始写代码，先在环境上耗掉半天：Python 版本对不上、依赖装不齐、格式化工具一人一个配置。下面这三个项目分别对着这三个问题，而且都还在持续维护。</p>
+
+    <h2>1. uv：Python 依赖和环境，一个工具管完</h2>
+
+    <p><a class="inline" href="https://github.com/astral-sh/uv" target="_blank" rel="noopener">uv</a> 是 Python 包和项目管理器，Rust 编写，Apache-2.0 许可证，Star 约 9.4 万，2026 年 12 月仍在更新发布。它适合写 Python 的个人开发者和团队。</p>
+
+    <p>痛点大家都熟：pip、venv、版本管理各管一段，换台机器就要重新拼一遍。uv 把装包、建虚拟环境、管 Python 版本和跑项目命令收进一个工具里。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>curl -LsSf https://astral.sh/uv/install.sh | sh   # macOS / Linux
+uv init my-app &amp;&amp; cd my-app
+uv add requests
+uv run python main.py</code></pre>
+
+    <p>注意点：uv 还在 0.x 阶段、迭代很快，团队和 CI 里最好固定版本，免得行为变化打个措手不及；从旧工作流迁移时，有些习惯不能原样搬，先在小项目上试。</p>
+
+    <h2>2. Ruff：代码检查和格式化，不用再养一排工具</h2>
+
+    <p><a class="inline" href="https://github.com/astral-sh/ruff" target="_blank" rel="noopener">Ruff</a> 是 Python 代码检查和格式化工具，同样是 Rust 编写，MIT 许可证，Star 约 5.2 万，2026 年 12 月有新版本。它适合想统一代码风格、又不想维护一堆配置的 Python 项目。</p>
+
+    <p>它解决的是检查、格式化、导入排序各用一个工具，配置散落在好几个文件里的问题。Ruff 一个命令就能查问题、自动修一部分，再把格式统一掉。</p>
+
+    <p>快速上手，不用先装，用 uv 就能临时跑：</p>
+
+    <pre><code>uvx ruff check        # 检查当前目录
+uvx ruff check --fix  # 自动修复能修的问题
+uvx ruff format       # 格式化代码</code></pre>
+
+    <p>注意点：<code>--fix</code> 和 <code>format</code> 会直接改文件，跑之前先提交或备份，跑完看一遍 diff；规则开得越多越要克制，先从默认规则开始。CI 里同样建议固定版本，避免新规则突然让流水线变红。</p>
+
+    <h2>3. mise：多语言工具版本，进目录自动切换</h2>
+
+    <p><a class="inline" href="https://github.com/jdx/mise" target="_blank" rel="noopener">mise</a> 是开发工具版本、环境变量和任务运行的管理工具，Rust 编写，MIT 许可证，Star 约 3.7 万，2026 年 12 月仍在频繁发布。它适合同时碰好几种语言、或者团队成员环境总对不齐的人。</p>
+
+    <p>痛点是每个语言一个版本管理器，Node 一套、Python 一套，项目说明里还写着一长串手动安装步骤。mise 用一个 <code>mise.toml</code> 声明项目要的工具版本、环境变量和常用任务，进目录就自动切到对应版本。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>curl -fsSL https://mise.run | sh          # macOS / Linux
+mise exec node@24 -- node --version       # 不改 shell，先试一次
+mise use node@24                          # 在项目里固定版本</code></pre>
+
+    <p>注意点：自动切换需要把激活命令加进 shell 配置；<code>mise.toml</code> 里可以定义任务和钩子，陌生仓库的配置要当代码看，确认可信再运行，密钥也别写进提交到仓库的配置里。</p>
+
+    <h2>怎么搭配</h2>
+
+    <p>只写 Python，uv 加 Ruff 就够了。项目里语言一多，再加 mise 管各语言的工具版本，uv 继续管 Python 依赖，分工别重叠。工具不在多，环境能一键复现、换机器不心慌，就是好工具。</p>
+
+
+    <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
