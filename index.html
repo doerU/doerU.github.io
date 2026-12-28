@@ -148,6 +148,10 @@
   .pager button.cur{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
   .pager button:disabled{opacity:.4;cursor:default}
   .pager .info{color:var(--muted);font-size:13px;margin-left:6px}
+  .post-meta{flex:0 0 104px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  .post-meta time{flex:none}
+  .post-meta .cat{margin-top:0}
+  @media (max-width:760px){.post-meta{flex-basis:82px}}
 </style>
 </head>
 <body>
@@ -203,91 +207,81 @@
     <div class="sec-head"><h2>文章</h2><small>旧文保留原链接</small></div>
     <div class="posts">
       <a class="post" data-cat="ai" href="/ai-coding-agent-opencode-context7-playwright.html">
-        <time>2026-12-28</time>
+        <div class="post-meta"><time>2026-12-28</time><span class="cat cat-ai">AI 实用栏</span></div>
         <div>
           <h3>AI 编程别只装一个聊天框：OpenCode、Context7、Playwright MCP</h3>
-          <span class="cat cat-ai">AI 实用栏</span>
           <p>AI 实用栏首篇：改代码、查最新文档、开浏览器验证，拼一条能干活的流。</p>
         </div>
         <span class="arrow">→</span>
       </a>
       <a class="post" data-cat="gh" href="/sync-is-not-backup-syncthing-rclone-restic.html">
-        <time>2026-12-28</time>
+        <div class="post-meta"><time>2026-12-28</time><span class="cat cat-gh">GitHub 精选</span></div>
         <div>
           <h3>同步不是备份：Syncthing、rclone、restic</h3>
-          <span class="cat cat-gh">GitHub 精选</span>
           <p>GitHub 项目精选：分别管一致、搬运和后悔。</p>
         </div>
         <span class="arrow">→</span>
       </a>
       <a class="post" data-cat="gh" href="/git-workflow-lazygit-delta-gh.html">
-        <time>2026-12-27</time>
+        <div class="post-meta"><time>2026-12-27</time><span class="cat cat-gh">GitHub 精选</span></div>
         <div>
           <h3>Git 别再靠背命令：lazygit、delta、gh</h3>
-          <span class="cat cat-gh">GitHub 精选</span>
           <p>GitHub 项目精选：本地操作、diff 和协作搬进终端。</p>
         </div>
         <span class="arrow">→</span>
       </a>
       <a class="post" data-cat="gh" href="/command-line-data-jq-duckdb-visidata.html">
-        <time>2026-12-26</time>
+        <div class="post-meta"><time>2026-12-26</time><span class="cat cat-gh">GitHub 精选</span></div>
         <div>
           <h3>数据别急着开表格软件：jq、DuckDB、VisiData</h3>
-          <span class="cat cat-gh">GitHub 精选</span>
           <p>GitHub 项目精选：在命令行里筛、算、看数据。</p>
         </div>
         <span class="arrow">→</span>
       </a>
       <a class="post" data-cat="gh" href="/dev-environment-uv-ruff-mise.html">
-        <time>2026-12-25</time>
+        <div class="post-meta"><time>2026-12-25</time><span class="cat cat-gh">GitHub 精选</span></div>
         <div>
           <h3>开发环境别再手动拼：uv、Ruff、mise</h3>
-          <span class="cat cat-gh">GitHub 精选</span>
           <p>GitHub 项目精选：版本、依赖和格式一次理顺。</p>
         </div>
         <span class="arrow">→</span>
       </a>
       <a class="post" data-cat="gh" href="/terminal-tools-fzf-ripgrep-zoxide.html">
-        <time>2026-12-24</time>
+        <div class="post-meta"><time>2026-12-24</time><span class="cat cat-gh">GitHub 精选</span></div>
         <div>
           <h3>终端别再硬扛：fzf、ripgrep、zoxide 三件套</h3>
-          <span class="cat cat-gh">GitHub 精选</span>
           <p>GitHub 项目精选：找文件、搜代码、跳目录都快一步。</p>
         </div>
         <span class="arrow">→</span>
       </a>
       <a class="post" data-cat="note" href="/reopening.html">
-        <time>2026-12-21</time>
+        <div class="post-meta"><time>2026-12-21</time><span class="cat cat-note">随笔</span></div>
         <div>
           <h3>十年后，重新开张</h3>
-          <span class="cat cat-note">随笔</span>
           <p>这个站沉睡了十年，今天翻新首页，重新开始写。</p>
         </div>
         <span class="arrow">→</span>
       </a>
       <a class="post" data-cat="old" href="/hexoCmd.html">
-        <time>2016-06-21</time>
+        <div class="post-meta"><time>2016-06-21</time><span class="cat cat-old">旧文</span></div>
         <div>
           <h3>hexo 命令</h3>
-          <span class="cat cat-old">旧文</span>
           <p>初学 Hexo 时整理的常用命令速查。</p>
         </div>
         <span class="arrow">→</span>
       </a>
       <a class="post" data-cat="old" href="/useLink.html">
-        <time>2016-06-21</time>
+        <div class="post-meta"><time>2016-06-21</time><span class="cat cat-old">旧文</span></div>
         <div>
           <h3>常用链接</h3>
-          <span class="cat cat-old">旧文</span>
           <p>当年常去的站点收藏。</p>
         </div>
         <span class="arrow">→</span>
       </a>
       <a class="post" data-cat="old" href="/myFirst.html">
-        <time>2016-06-20</time>
+        <div class="post-meta"><time>2016-06-20</time><span class="cat cat-old">旧文</span></div>
         <div>
           <h3>第一篇 blog</h3>
-          <span class="cat cat-old">旧文</span>
           <p>It works. 一切的开始。</p>
         </div>
         <span class="arrow">→</span>
