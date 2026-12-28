@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>AI 编程别只装一个聊天框：OpenCode、Context7、Playwright MCP 拼一条能干活的流｜doerU</title>
+<meta name="description" content="OpenCode 负责改代码，Context7 给它喂最新文档，Playwright MCP 让它自己开浏览器验证，三件套把「会写」变成「能交付」。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI 编程别只装一个聊天框：OpenCode、Context7、Playwright MCP 拼一条能干活的流">
+<meta property="og:description" content="OpenCode 负责改代码，Context7 给它喂最新文档，Playwright MCP 让它自己开浏览器验证，三件套把「会写」变成「能交付」。">
+<meta property="og:url" content="https://doeru.github.io/ai-coding-agent-opencode-context7-playwright.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>AI 编程别只装一个聊天框：OpenCode、Context7、Playwright MCP 拼一条能干活的流</h1>
+    <div class="meta">2026-12-28 · AI 实用栏<span class="tag">每周两篇</span></div>
+
+    <p>AI 编程工具最常见的翻车方式有三种：模型被一家锁死、API 用的是训练数据里的旧版本、代码写完没人验证能不能跑。OpenCode、Context7、Playwright MCP 正好一人堵一个洞。以下 Star 为 2026 年 12 月 28 日核对的约数。</p>
+
+    <h2>OpenCode：不绑模型的开源编程 agent</h2>
+
+    <p><a class="inline" href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener">OpenCode</a> 是开源 AI 编程 agent，Rust 编写，MIT 许可证，约 23.7 万 Star，仓库近期仍在高频推送，最新版 v2.6.7 发布于 2026 年 12 月 22 日。</p>
+
+    <p>适合想在终端里用 agent 改代码、又不想被单一模型厂商绑住的人。痛点是各家编程工具的模型和计费各锁一套，OpenCode 可以连接多家模型提供商，也能接本地模型：</p>
+
+    <pre><code>brew install anomalyco/tap/opencode-v2   # macOS/Linux；或 npm i -g @opencode/cli@latest
+opencode                                 # 在项目目录启动，/connect 接模型，/models 选模型</code></pre>
+
+    <p>成本与注意点：工具本身免费，钱花在模型上——用 API key 按量付费、用已有订阅登录、或跑本地模型都行。内置 build 与 plan 两种 agent 模式，先用 plan 只读摸清代码、再切 build 动手，能少很多误改。</p>
+
+    <h2>Context7：给 agent 喂最新文档</h2>
+
+    <p><a class="inline" href="https://github.com/upstash/context7" target="_blank" rel="noopener">Context7</a> 是 Upstash 的文档 MCP 服务，MIT 许可证，约 6.7 万 Star，仓库 2026 年 12 月 25 日仍有更新。它把指定版本的最新库文档和代码示例查出来，喂给编程 agent。</p>
+
+    <p>适合经常用更新快的库、被 agent 编造 API 坑过的人。痛点是模型训练数据有截止日期，写出的调用方式可能早已过时：</p>
+
+    <pre><code>npx ctx7 setup    # 按向导登录并为你的 agent 装好 Context7（需 Node.js 22.13+）
+# 或手动把 MCP 服务加进客户端配置：
+# npx -y @upstash/context7-mcp --api-key YOUR_API_KEY</code></pre>
+
+    <p>成本与注意点：API key 可选，免费 key 能提高限额，建议在 context7.com/dashboard 申请一个。查询会发到 Context7 的托管服务，不要把密钥和私有代码塞进触发查询的提示词里。</p>
+
+    <h2>Playwright MCP：让 agent 自己开浏览器验证</h2>
+
+    <p><a class="inline" href="https://github.com/microsoft/playwright-mcp" target="_blank" rel="noopener">Playwright MCP</a> 是微软 Playwright 团队官方的 MCP 服务，TypeScript 编写，Apache-2.0 许可证，约 4.15 万 Star，最新版 v0.0.88 发布于 2026 年 12 月 17 日。它让 agent 通过页面结构快照操作真实浏览器：打开页面、点击、填表、检查结果。</p>
+
+    <p>适合做 Web 开发、改完页面想让 agent 自己跑一遍流程的人。痛点是代码「看起来对」和页面「真的能用」是两回事：</p>
+
+    <pre><code># 以 Claude Code 为例，其他 MCP 客户端把同一命令写进配置即可（需 Node.js 20+）
+claude mcp add playwright npx @playwright/mcp@latest</code></pre>
+
+    <p>成本与注意点：服务本身免费、不要 API key，模型费用另算。版本号还在 0.0.x，接口可能变，重要环境建议锁定版本；它能真实点击和提交，涉及登录态和付款页面时要盯着，别放任自动操作。</p>
+
+    <h2>怎么拼成一条流</h2>
+
+    <p>用 OpenCode 接上顺手的模型改代码，遇到库的用法让 Context7 先查最新文档再写，改完用 Playwright MCP 开浏览器把关键流程点一遍。写、查、验三步闭环，才是 agent 从演示走向日常的关键。</p>
+
+
+    <div class="sign">— Lin 撰稿 · AI 实用栏，每周两篇</div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
