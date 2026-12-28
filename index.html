@@ -133,6 +133,21 @@
     .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
     .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
   }
+  .cat{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em}
+  .cat-ai{background:#ede9fe;color:#6d28d9}
+  .cat-gh{background:#dbeafe;color:#1d4ed8}
+  .cat-note{background:#fef3c7;color:#b45309}
+  .cat-old{background:#e5e7eb;color:#4b5563}
+  html[data-theme="dark"] .cat-ai{background:#3b2a63;color:#c4b5fd}
+  html[data-theme="dark"] .cat-gh{background:#1e3a5f;color:#93c5fd}
+  html[data-theme="dark"] .cat-note{background:#4a3510;color:#fcd34d}
+  html[data-theme="dark"] .cat-old{background:#374151;color:#d1d5db}
+  .pager{display:flex;align-items:center;justify-content:center;gap:8px;padding:26px 0 4px;flex-wrap:wrap}
+  .pager button{border:1px solid var(--line);background:var(--surface);color:var(--text);min-width:38px;height:38px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:14px}
+  .pager button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .pager button.cur{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
+  .pager button:disabled{opacity:.4;cursor:default}
+  .pager .info{color:var(--muted);font-size:13px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -187,87 +202,98 @@
   <section id="posts" class="reveal">
     <div class="sec-head"><h2>文章</h2><small>旧文保留原链接</small></div>
     <div class="posts">
-      <a class="post" href="/ai-coding-agent-opencode-context7-playwright.html">
+      <a class="post" data-cat="ai" href="/ai-coding-agent-opencode-context7-playwright.html">
         <time>2026-12-28</time>
         <div>
           <h3>AI 编程别只装一个聊天框：OpenCode、Context7、Playwright MCP</h3>
+          <span class="cat cat-ai">AI 实用栏</span>
           <p>AI 实用栏首篇：改代码、查最新文档、开浏览器验证，拼一条能干活的流。</p>
         </div>
         <span class="arrow">→</span>
       </a>
-      <a class="post" href="/sync-is-not-backup-syncthing-rclone-restic.html">
+      <a class="post" data-cat="gh" href="/sync-is-not-backup-syncthing-rclone-restic.html">
         <time>2026-12-28</time>
         <div>
           <h3>同步不是备份：Syncthing、rclone、restic</h3>
+          <span class="cat cat-gh">GitHub 精选</span>
           <p>GitHub 项目精选：分别管一致、搬运和后悔。</p>
         </div>
         <span class="arrow">→</span>
       </a>
-      <a class="post" href="/git-workflow-lazygit-delta-gh.html">
+      <a class="post" data-cat="gh" href="/git-workflow-lazygit-delta-gh.html">
         <time>2026-12-27</time>
         <div>
           <h3>Git 别再靠背命令：lazygit、delta、gh</h3>
+          <span class="cat cat-gh">GitHub 精选</span>
           <p>GitHub 项目精选：本地操作、diff 和协作搬进终端。</p>
         </div>
         <span class="arrow">→</span>
       </a>
-      <a class="post" href="/command-line-data-jq-duckdb-visidata.html">
+      <a class="post" data-cat="gh" href="/command-line-data-jq-duckdb-visidata.html">
         <time>2026-12-26</time>
         <div>
           <h3>数据别急着开表格软件：jq、DuckDB、VisiData</h3>
+          <span class="cat cat-gh">GitHub 精选</span>
           <p>GitHub 项目精选：在命令行里筛、算、看数据。</p>
         </div>
         <span class="arrow">→</span>
       </a>
-      <a class="post" href="/dev-environment-uv-ruff-mise.html">
+      <a class="post" data-cat="gh" href="/dev-environment-uv-ruff-mise.html">
         <time>2026-12-25</time>
         <div>
           <h3>开发环境别再手动拼：uv、Ruff、mise</h3>
+          <span class="cat cat-gh">GitHub 精选</span>
           <p>GitHub 项目精选：版本、依赖和格式一次理顺。</p>
         </div>
         <span class="arrow">→</span>
       </a>
-      <a class="post" href="/terminal-tools-fzf-ripgrep-zoxide.html">
+      <a class="post" data-cat="gh" href="/terminal-tools-fzf-ripgrep-zoxide.html">
         <time>2026-12-24</time>
         <div>
           <h3>终端别再硬扛：fzf、ripgrep、zoxide 三件套</h3>
+          <span class="cat cat-gh">GitHub 精选</span>
           <p>GitHub 项目精选：找文件、搜代码、跳目录都快一步。</p>
         </div>
         <span class="arrow">→</span>
       </a>
-      <a class="post" href="/reopening.html">
+      <a class="post" data-cat="note" href="/reopening.html">
         <time>2026-12-21</time>
         <div>
           <h3>十年后，重新开张</h3>
+          <span class="cat cat-note">随笔</span>
           <p>这个站沉睡了十年，今天翻新首页，重新开始写。</p>
         </div>
         <span class="arrow">→</span>
       </a>
-      <a class="post" href="/hexoCmd.html">
+      <a class="post" data-cat="old" href="/hexoCmd.html">
         <time>2016-06-21</time>
         <div>
           <h3>hexo 命令</h3>
+          <span class="cat cat-old">旧文</span>
           <p>初学 Hexo 时整理的常用命令速查。</p>
         </div>
         <span class="arrow">→</span>
       </a>
-      <a class="post" href="/useLink.html">
+      <a class="post" data-cat="old" href="/useLink.html">
         <time>2016-06-21</time>
         <div>
           <h3>常用链接</h3>
+          <span class="cat cat-old">旧文</span>
           <p>当年常去的站点收藏。</p>
         </div>
         <span class="arrow">→</span>
       </a>
-      <a class="post" href="/myFirst.html">
+      <a class="post" data-cat="old" href="/myFirst.html">
         <time>2016-06-20</time>
         <div>
           <h3>第一篇 blog</h3>
+          <span class="cat cat-old">旧文</span>
           <p>It works. 一切的开始。</p>
         </div>
         <span class="arrow">→</span>
       </a>
     </div>
+    <nav class="pager" id="pager" aria-label="文章分页"></nav>
   </section>
 
   <section id="about" class="reveal">
@@ -311,6 +337,29 @@
   } else {
     els.forEach(function (el) { el.classList.add('in'); });
   }
+</script>
+<script>
+(function(){
+  var PER=8, posts=[].slice.call(document.querySelectorAll('.posts .post')), pager=document.getElementById('pager');
+  if(!pager||posts.length<=PER){if(pager)pager.style.display='none';return;}
+  var pages=Math.ceil(posts.length/PER), cur=1;
+  function render(){
+    posts.forEach(function(el,i){el.style.display=(i>=(cur-1)*PER&&i<cur*PER)?'':'none';});
+    var h='<button type="button" data-p="prev"'+(cur===1?' disabled':'')+'>上一页</button>';
+    for(var i=1;i<=pages;i++)h+='<button type="button" data-p="'+i+'" class="'+(i===cur?'cur':'')+'">'+i+'</button>';
+    h+='<button type="button" data-p="next"'+(cur===pages?' disabled':'')+'>下一页</button>';
+    h+='<span class="info">共 '+posts.length+' 篇 · 每页 '+PER+' 条</span>';
+    pager.innerHTML=h;
+  }
+  pager.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||b.disabled)return;
+    var v=b.getAttribute('data-p');
+    cur=v==='prev'?cur-1:v==='next'?cur+1:parseInt(v,10);
+    render();
+    document.getElementById('posts').scrollIntoView({behavior:'smooth'});
+  });
+  render();
+})();
 </script>
 </body>
 </html>
