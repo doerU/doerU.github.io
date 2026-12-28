@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>数据别急着开表格软件：jq、DuckDB、VisiData 在命令行里筛、算、看｜doerU</title>
+<meta name="description" content="jq 处理 JSON，DuckDB 用 SQL 直接查文件，VisiData 在终端里交互看表，三件套拼出一条轻量数据工作流。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="数据别急着开表格软件：jq、DuckDB、VisiData 在命令行里筛、算、看">
+<meta property="og:description" content="jq 处理 JSON，DuckDB 用 SQL 直接查文件，VisiData 在终端里交互看表，三件套拼出一条轻量数据工作流。">
+<meta property="og:url" content="https://doeru.github.io/command-line-data-jq-duckdb-visidata.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>数据别急着开表格软件：jq、DuckDB、VisiData 在命令行里筛、算、看</h1>
+    <div class="meta">2026-12-26 · GitHub 项目精选<span class="tag">每日一篇</span></div>
+
+    <p>拿到一份数据文件，常见动作无非三个：筛出要的部分、算个汇总、先瞄一眼长什么样。jq、DuckDB、VisiData 正好一人管一段，不用打开表格软件，也不用先写一整套脚本。以下 Star 为 2026 年 12 月 26 日核对的约数。</p>
+
+    <h2>1. jq：JSON 的筛子和变形器</h2>
+
+    <p><a class="inline" href="https://github.com/jqlang/jq" target="_blank" rel="noopener">jq</a> 是命令行 JSON 处理器，C 语言编写，约 3.65 万 Star，仓库 2026 年 12 月 23 日仍有代码推送，最新版 jq-1.8.2 发布于 2026 年 6 月。许可证要写准：jq 本身是 MIT，文档是 CC BY 3.0，内含的 decNumber 组件是 ICU 许可证。</p>
+
+    <p>它适合经常看接口返回、配置文件的人。痛点是 JSON 一长就没法靠眼睛找，jq 用一条表达式就能筛选和重组。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>brew install jq          # macOS；Ubuntu/Debian 用 sudo apt install jq
+jq '.[] | select(.price &gt; 100) | {name, price}' products.json</code></pre>
+
+    <p>注意点：它只认标准 JSON，YAML、CSV 要换工具；表达式是一门小语言，简单筛选好学，写到 <code>reduce</code>、<code>to_entries</code> 就得查手册了。超大文件可以考虑 <code>--stream</code> 模式。</p>
+
+    <h2>2. DuckDB：文件即表，SQL 直接查</h2>
+
+    <p><a class="inline" href="https://github.com/duckdb/duckdb" target="_blank" rel="noopener">DuckDB</a> 是高性能分析型数据库，C++ 编写，MIT 许可证，约 4.44 万 Star，仓库 2026 年 12 月 24 日仍有更新，最新版 v2.0.1 发布于 2026 年 11 月。它在进程内运行，不用单独部署服务器。</p>
+
+    <p>它适合要对 CSV、JSON、Parquet 做分组汇总的人。痛点是为查一个文件先建库导表太重，DuckDB 可以把文件直接写进 FROM 子句。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>brew install duckdb      # macOS
+duckdb -c "SELECT city, sum(amount) AS total FROM 'orders.csv' GROUP BY city ORDER BY total DESC;"</code></pre>
+
+    <p>注意点：它定位是分析查询，不是高并发事务数据库，别拿它替代业务库；自动推断的列类型偶尔会猜错，正式计算前先核对一遍字段类型。</p>
+
+    <h2>3. VisiData：终端里的电子表格</h2>
+
+    <p><a class="inline" href="https://github.com/saulpw/visidata" target="_blank" rel="noopener">VisiData</a> 是终端表格数据探索工具，Python 编写，GPLv3 许可证，约 0.95 万 Star，仓库 2026 年 12 月 14 日有更新，当前版本 v3.5.1。支持 CSV、TSV、JSON、SQLite、Excel 等多种格式。</p>
+
+    <p>它适合在服务器上或没有图形界面时快速看表的人。痛点是 <code>cat</code> 一份 CSV 根本看不出结构，VisiData 打开就是可移动、可筛选的表格界面。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>pip3 install visidata
+vd orders.csv            # 也可以把其他命令的输出管道进来</code></pre>
+
+    <p>注意点：全键盘操作需要一点学习成本；部分格式（如 xlsx）需要额外装 openpyxl 等包；GPLv3 对再分发有要求，商用集成前先确认。</p>
+
+    <h2>怎么拼成一条流</h2>
+
+    <p>接口返回的 JSON 先用 jq 筛掉噪声，落成文件后用 DuckDB 做 SQL 汇总，最后拿 VisiData 打开结果核对长相。筛、算、看三步都在终端里完成，适合数据量不大、但要快速得出结论的日常场景。</p>
+
+    <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+  </article>
+</main>
+
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

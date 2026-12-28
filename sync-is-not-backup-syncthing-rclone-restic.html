@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>同步不是备份：Syncthing、rclone、restic 分别管一致、搬运和后悔｜doerU</title>
+<meta name="description" content="Syncthing 让多台设备保持一致，rclone 把文件搬到云端，restic 留下可回滚的历史版本，三者分工不同、不能互相替代。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="同步不是备份：Syncthing、rclone、restic 分别管一致、搬运和后悔">
+<meta property="og:description" content="Syncthing 让多台设备保持一致，rclone 把文件搬到云端，restic 留下可回滚的历史版本，三者分工不同、不能互相替代。">
+<meta property="og:url" content="https://doeru.github.io/sync-is-not-backup-syncthing-rclone-restic.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>同步不是备份：Syncthing、rclone、restic 分别管一致、搬运和后悔</h1>
+    <div class="meta">2026-12-28 · GitHub 项目精选<span class="tag">每日一篇</span></div>
+
+    <p>很多人把「文件在几台设备上都有」当成备份，直到误删或改坏也被同步过去，才发现没有历史版本可回。Syncthing、rclone、restic 恰好把这件事拆成三段：保持一致、搬到云端、留下后悔药。</p>
+
+    <h2>1. Syncthing：多台设备保持一致</h2>
+
+    <p><a class="inline" href="https://github.com/syncthing/syncthing" target="_blank" rel="noopener">Syncthing</a> 是设备间持续点对点文件同步工具，Go 编写，MPL-2.0 许可证，Star 约 9.22 万（2026 年 12 月 28 日核对），仓库 2026 年 12 月 26 日仍有推送，最新稳定版 v2.2.0 发布于 2026 年 12 月 8 日。</p>
+
+    <p>它适合想让台式机、笔记本、NAS 上的同一文件夹自动一致、又不想经中心云盘的人。痛点是靠 U 盘或聊天软件传文件版本必乱，Syncthing 在设备间直接同步。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>brew install syncthing   # macOS
+syncthing                # 启动后打开 http://127.0.0.1:8384 配对设备、共享文件夹</code></pre>
+
+    <p>注意点：它同步的是「现在的状态」，删除和改坏也会同步到其他设备，所以它不是备份；另外没有官方 iOS 应用，iPhone 用户要靠第三方客户端。</p>
+
+    <h2>2. rclone：把文件搬到云端</h2>
+
+    <p><a class="inline" href="https://github.com/rclone/rclone" target="_blank" rel="noopener">rclone</a> 是面向众多云存储后端的同步搬运工具，Go 编写，MIT 许可证，Star 约 6.20 万（2026 年 12 月 28 日核对），仓库 2026 年 12 月 26 日仍有推送，最新稳定版 v1.76.1 发布于 2026 年 12 月 9 日。</p>
+
+    <p>它适合要把文件传到 S3、Google Drive、SFTP 等后端，或在不同云之间迁移的人。痛点是每家云的工具和语法都不同，rclone 用一套命令统一。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>brew install rclone      # macOS
+rclone config            # 按向导添加一个远程存储，起名如 remote
+rclone copy ~/Documents remote:Documents --dry-run   # 先预览，不实际传输</code></pre>
+
+    <p>注意点：<code>copy</code> 只增不删，<code>sync</code> 会让目标端与源端完全一致、可能删除目标端多余文件，两者不要混用；第一次跑 <code>sync</code> 前务必先加 <code>--dry-run</code> 看清会动什么。</p>
+
+    <h2>3. restic：留下可回滚的历史版本</h2>
+
+    <p><a class="inline" href="https://github.com/restic/restic" target="_blank" rel="noopener">restic</a> 是加密、去重的快照式备份工具，Go 编写，BSD-2-Clause 许可证，Star 约 3.82 万（2026 年 12 月 28 日核对），仓库 2026 年 12 月 27 日仍有推送，最新版 0.20.0 发布于 2026 年 11 月 19 日。</p>
+
+    <p>它适合真正怕丢数据、想回到某个历史时刻的人。痛点是同步只保留最新状态，restic 每次备份生成一个加密快照，可存本地、SFTP、S3/B2 等后端。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>brew install restic      # macOS
+restic init --repo /path/to/backup            # 初始化仓库并设置密码
+restic --repo /path/to/backup backup ~/Documents
+restic --repo /path/to/backup snapshots       # 查看历史快照</code></pre>
+
+    <p>注意点：仓库密码丢了，数据基本找不回，密码要单独保管；备份完还要实际演练一次恢复，没验证过的备份不算数。</p>
+
+    <h2>怎么拼成一条流</h2>
+
+    <p>日常文件用 Syncthing 在设备间保持一致，需要上云的用 rclone 搬运，重要目录再用 restic 定期打快照。同步解决方便，备份解决后悔，两件事别用一个工具硬扛。</p>
+
+    <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

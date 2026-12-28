@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>Git 别再靠背命令：lazygit、delta、gh 把本地操作、diff 和协作搬进终端｜doerU</title>
+<meta name="description" content="lazygit 管本地 Git 操作，delta 让 diff 看得清，gh 把 GitHub 协作留在终端，三件套拼成一条日常 Git 工作流。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Git 别再靠背命令：lazygit、delta、gh 把本地操作、diff 和协作搬进终端">
+<meta property="og:description" content="lazygit 管本地 Git 操作，delta 让 diff 看得清，gh 把 GitHub 协作留在终端，三件套拼成一条日常 Git 工作流。">
+<meta property="og:url" content="https://doeru.github.io/git-workflow-lazygit-delta-gh.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>Git 别再靠背命令：lazygit、delta、gh 把本地操作、diff 和协作搬进终端</h1>
+    <div class="meta">2026-12-27 · GitHub 项目精选<span class="tag">每日一篇</span></div>
+
+    <p>每天和 Git 打交道，卡住人的往往不是概念，而是三件小事：暂存和 rebase 的命令记不全、diff 一长看不清改了哪几个字、开 PR 又要切回浏览器。lazygit、delta、gh 正好一人管一段。</p>
+
+    <h2>1. lazygit：本地 Git 操作的终端界面</h2>
+
+    <p><a class="inline" href="https://github.com/jesseduffield/lazygit" target="_blank" rel="noopener">lazygit</a> 是 Git 的终端 UI，Go 编写，MIT 许可证，Star 约 8.47 万（2026 年 12 月 27 日核对），最新版 v0.69.0 发布于 2026 年 12 月 25 日，仍在活跃维护。</p>
+
+    <p>它适合天天提交、切分支、偶尔要交互式 rebase 的人。痛点是这些操作的长命令容易记错，lazygit 把文件、分支、提交记录摆成面板，暂存、提交、stash、rebase 都用按键完成。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>brew install lazygit     # macOS；官方也推荐直接下二进制发布包
+lazygit                  # 在仓库目录里运行</code></pre>
+
+    <p>注意点：部分发行版软件源里的版本明显落后，官方建议优先用二进制发布或 Homebrew 的更新源，装完先看一眼版本号。</p>
+
+    <h2>2. delta：让 git diff 看得清</h2>
+
+    <p><a class="inline" href="https://github.com/dandavison/delta" target="_blank" rel="noopener">delta</a> 是 git diff 的语法高亮分页器，Rust 编写，MIT 许可证，Star 约 3.32 万（2026 年 12 月 27 日核对），最新版 0.23.0 发布于 2026 年 11 月 28 日。</p>
+
+    <p>它适合经常在终端里 review 改动的人。痛点是原生 diff 只有红绿两色、行内改了哪几个字全靠猜，delta 提供语法高亮、行内增删标记，还能并排显示。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>brew install git-delta   # 包名是 git-delta，命令是 delta
+git config --global core.pager delta
+git config --global interactive.diffFilter 'delta --color-only'
+git config --global delta.navigate true   # 用 n / N 在文件间跳转</code></pre>
+
+    <p>注意点：装完不会自动生效，必须把 pager 指过去；它新增的 TUI 仍属实验性质、接口可能变，日常用分页器模式更稳。</p>
+
+    <h2>3. gh：GitHub 协作不离开终端</h2>
+
+    <p><a class="inline" href="https://github.com/cli/cli" target="_blank" rel="noopener">GitHub CLI（gh）</a> 是 GitHub 官方命令行工具，Go 编写，MIT 许可证，Star 约 4.78 万（2026 年 12 月 27 日核对），最新版 v2.108.0 发布于 2026 年 12 月 16 日。</p>
+
+    <p>它适合 PR、Issue、Release、Actions 都在 GitHub 上的人。痛点是本地改完代码还要切浏览器开 PR、看 CI，gh 把这些都留在终端。</p>
+
+    <p>快速上手：</p>
+
+    <pre><code>brew install gh          # macOS
+gh auth login            # 按提示在浏览器完成授权
+gh pr list               # 看 PR；gh pr create 开 PR，gh run watch 跟 CI</code></pre>
+
+    <p>注意点：v2.108.0 起新登录默认使用会自动刷新的过期令牌，老机器如果遇到认证问题，先更新 gh 再排查，别一上来就折腾令牌。</p>
+
+    <h2>怎么拼成一条流</h2>
+
+    <p>本地改动先用 lazygit 暂存提交，提交前用 delta 把 diff 逐行看清，推送后用 gh 开 PR、跟 CI。操作、审查、协作三步都不离开终端，适合把 Git 当日常工具、又不想背一整本命令手册的人。</p>
+
+    <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
