@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>把三样云服务搬回家：Immich 管照片、Vaultwarden 管密码、Paperless-ngx 管纸质文件｜doerU</title>
+<meta name="description" content="三个自托管项目把照片、密码和文档放回自己的服务器，代价是备份、安全更新和故障恢复也一并搬回家。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把三样云服务搬回家：Immich 管照片、Vaultwarden 管密码、Paperless-ngx 管纸质文件">
+<meta property="og:description" content="三个自托管项目把照片、密码和文档放回自己的服务器，代价是备份、安全更新和故障恢复也一并搬回家。">
+<meta property="og:url" content="https://doeru.github.io/self-hosted-immich-vaultwarden-paperless-ngx.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+  @media (max-width:760px){
+    .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
+    .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/ai-skills.html">AI 实用栏</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>把三样云服务搬回家：Immich 管照片、Vaultwarden 管密码、Paperless-ngx 管纸质文件</h1>
+    <div class="meta">2026-12-29 · GitHub 项目精选<span class="tag">每日一篇</span></div>
+
+    <p>上一篇讲同步不是备份，这一篇往前走一步：如果连云服务本身都想搬回家，照片、密码、纸质文件这三样最私密的东西，各有一个成熟的自托管答案。但先说清共同代价：数据在自己手里，备份、安全更新、HTTPS 和故障恢复也全是自己的事。</p>
+
+    <h2>1. Immich：自托管照片库</h2>
+
+    <p><a class="inline" href="https://github.com/immich-app/immich" target="_blank" rel="noopener">Immich</a> 是自托管照片/视频库，TypeScript 为主，AGPL-3.0 许可证，Star 约 12.47 万（2026 年 12 月 29 日核对），最新版 v4.0.1 发布于 2026 年 12 月 21 日，仓库仍在活跃推送。手机自动备份、时间线、智能搜索，体验接近把 Google Photos 搬到自己的 NAS 或服务器。</p>
+
+    <p>适合照片量大、不想长期为云相册付费、又有一台常开设备的人。官方推荐 Docker Compose 部署：</p>
+
+    <pre><code>mkdir ./immich-app &amp;&amp; cd ./immich-app
+wget -O docker-compose.yml https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
+wget -O .env https://github.com/immich-app/immich/releases/latest/download/example.env
+# 编辑 .env：设好 UPLOAD_LOCATION，并把 DB_PASSWORD 改成随机密码
+docker compose up -d</code></pre>
+
+    <p>成本与注意点：软件免费，成本是硬件和电费。最低约 6GB 内存、推荐 8GB 和 2 核起；数据库放本地 SSD、不要放网络共享。最关键的一句：数据库自动备份不含照片本体，手机同步到 Immich 不等于已备份，照片仍要另做 3-2-1 备份。</p>
+
+    <h2>2. Vaultwarden：自托管密码库</h2>
+
+    <p><a class="inline" href="https://github.com/dani-garcia/vaultwarden" target="_blank" rel="noopener">Vaultwarden</a> 是 Rust 写的 Bitwarden 兼容服务器，AGPL-3.0 许可证，Star 约 7.35 万（2026 年 12 月 29 日核对），最新版 1.38.0 发布于 2026 年 12 月 20 日。官方 Bitwarden 客户端和浏览器扩展可以直接连它，适合想把密码库放在自己服务器、又嫌官方服务端太重的人。</p>
+
+    <pre><code>docker pull vaultwarden/server:latest
+# 用 Docker Compose 固定版本运行，并把 /data 挂到持久目录
+# image: vaultwarden/server:1.38.0</code></pre>
+
+    <p>成本与注意点：先写清它是非官方项目、不受 Bitwarden 官方支持，出问题不要去官方渠道报。Web 保险库和客户端需要 HTTPS，要配反向代理和证书；建好账号后关闭开放注册；1.38.0 含安全修复且是新版客户端的必需更新，自托管就意味着更新不能拖。<code>/data</code> 和数据库要定期备份并演练恢复，密码库丢了可不是重装能解决的。</p>
+
+    <h2>3. Paperless-ngx：自托管文档管理</h2>
+
+    <p><a class="inline" href="https://github.com/paperless-ngx/paperless-ngx" target="_blank" rel="noopener">Paperless-ngx</a> 是自托管文档管理系统，Python 编写，GPL-3.0 许可证，Star 约 5.00 万（2026 年 12 月 29 日核对），最新版 v3.6.3 发布于 2026 年 12 月 21 日。扫描件和 PDF 放进 consume 文件夹后自动 OCR、打标签、建全文索引，发票合同票据可以按内容搜。</p>
+
+    <p>适合纸质文件越积越多、找一份合同要翻半天的人。官方提供 Docker Compose 文件和安装脚本：</p>
+
+    <pre><code># 按官方文档下载对应数据库的 Compose 模板，设好密钥、时区和文档语言后：
+docker compose up -d
+# 之后把扫描件丢进 consume 文件夹，或在网页端上传</code></pre>
+
+    <p>成本与注意点：软件免费。默认 OCR 语言以英、德、意、西、法为主，中文文档要确认 chi_sim 语言包和 <code>PAPERLESS_OCR_LANGUAGE</code> 配置，不要指望中文开箱即用。文档在磁盘上是明文存储，不要放在不可信主机上；备份要同时覆盖 data 与 media。</p>
+
+    <h2>搬回家之前先想清</h2>
+
+    <p>三者都是「数据放自己手里」，但自托管不是免费的云：硬件、备份、证书、更新、半夜宕机，全转移到自己身上。愿意为掌控感付这份运维成本的，Immich、Vaultwarden、Paperless-ngx 是目前最稳的三件套；只想省心的，继续用云服务也不丢人。</p>
+
+    <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
