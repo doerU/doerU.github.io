@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>Agent 不缺模型，缺规矩、技能和记忆：Superpowers、anthropics/skills、Mem0｜doerU</title>
+<meta name="description" content="上一篇拼的是干活的工具，这一篇补三样软装备：工作流程、现成技能包和跨会话记忆。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent 不缺模型，缺规矩、技能和记忆：Superpowers、anthropics/skills、Mem0">
+<meta property="og:description" content="上一篇拼的是干活的工具，这一篇补三样软装备：工作流程、现成技能包和跨会话记忆。">
+<meta property="og:url" content="https://doeru.github.io/ai-agent-superpowers-skills-mem0.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+  @media (max-width:760px){
+    .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
+    .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/ai-skills.html">AI 实用栏</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>Agent 不缺模型，缺规矩、技能和记忆：Superpowers、anthropics/skills、Mem0</h1>
+    <div class="meta">2026-12-29 · AI 实用栏<span class="tag">每周两篇</span></div>
+
+    <p>上一篇把 OpenCode、Context7、Playwright MCP 拼成一条能改代码、查文档、开浏览器的流。用久了会发现，agent 的短板往往不在模型，而在三件事：做事没规矩、技能靠现编、聊完就忘。这一篇各选一个对症的项目。以下 Star 为 2026 年 12 月 29 日核对的约数。</p>
+
+    <h2>Superpowers：给 agent 立规矩</h2>
+
+    <p><a class="inline" href="https://github.com/obra/superpowers" target="_blank" rel="noopener">Superpowers</a> 是面向编码 agent 的技能框架与开发方法论，MIT 许可证，约 34.5 万 Star，最新版 v7.1.0 发布于 2026 年 12 月 12 日，仓库仍在活跃维护。它把头脑风暴、写计划、TDD、系统化调试、代码评审、收尾分支做成 15 个可组合技能，在合适的时机自动触发，相当于给 agent 装一套流程闸门，治「一上来就乱改代码」。</p>
+
+    <p>适合已经在用 Claude Code、Codex、Cursor 等编码 agent、但总要返工的人。Claude Code 里安装命令：</p>
+
+    <pre><code>/plugin install superpowers@claude-plugins-official</code></pre>
+
+    <p>其他 harness（Codex、Cursor、Gemini CLI、OpenCode 等）在 README 里各有安装方式，要分别装。成本与注意点：框架免费，成本是模型订阅/API；完整流程更费轮次和 token，小脚本不值得全开。另有遥测开关 <code>SUPERPOWERS_DISABLE_TELEMETRY</code>，介意的先看 README 说明再决定。</p>
+
+    <h2>anthropics/skills：现成技能包和写法范本</h2>
+
+    <p><a class="inline" href="https://github.com/anthropics/skills" target="_blank" rel="noopener">anthropics/skills</a> 是 Anthropic 公开的 Agent Skills 仓库，约 21.3 万 Star，无正式发版、跟随主分支更新。里面有创意、开发、企业沟通和文档等技能，包括 docx、pdf、pptx、xlsx 文档技能，以及技能规范和模板。它的价值一半是拿来用，一半是看清一个技能包长什么样、照着写自己的。README 说文档技能是支撑 Claude 文档能力的生产环境参考实现。</p>
+
+    <p>适合想给 agent 加文档处理能力、或准备自写技能的人。Claude Code 里先加 marketplace 再装：</p>
+
+    <pre><code>/plugin marketplace add anthropics/skills
+/plugin install document-skills@anthropic-agent-skills
+# 或 /plugin install example-skills@anthropic-agent-skills</code></pre>
+
+    <p>想看源码或照着自写技能，再 <code>git clone</code> 仓库。成本与注意点：仓库根目录没有统一 LICENSE，README 称许多技能为 Apache 2.0、文档技能也是 Apache 2.0，复用或再分发前逐个确认。README 同时写明这些技能是演示/教学用途、实现与行为可能与 Claude 实际表现有差异，关键任务前先在自己环境测透。</p>
+
+    <h2>Mem0：给 agent 装记忆</h2>
+
+    <p><a class="inline" href="https://github.com/mem0ai/mem0" target="_blank" rel="noopener">Mem0</a> 是 AI 应用的记忆层，Apache-2.0 许可证，约 7.1 万 Star，仓库仍在维护；Python 包 mem0ai 2.2.1、Node 版 3.3.1，均发布于 2026 年 9 月 25 日。它从对话里抽取事实、跨会话召回，治「每次都要把背景重讲一遍」，适合做长期陪伴型助手、客服或个人 agent 的人。安装：</p>
+
+    <pre><code>pip install mem0ai</code></pre>
+
+    <p>成本与注意点：它本身不是向量数据库，背后仍需要大模型做抽取、embedding 和向量存储。默认用云端模型意味着 API key 费用和数据出境，敏感场景走自托管加本地模型配置；图记忆等部分能力在托管版 Platform 里，不在开源版，不要把托管版功能当开源功能宣传。</p>
+
+    <h2>怎么组合</h2>
+
+    <p>Superpowers 管做事流程，anthropics/skills 提供现成技能和写法，Mem0 管跨会话记忆。三者都不替代模型，补的是模型之外的三块短板。先装 Superpowers 把流程立住，再按需取技能、加记忆，别一次全上。</p>
+
+    <div class="sign">— Lin 撰稿 · AI 实用栏，每周两篇</div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
