@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>让 Muse 自动部署 Cloudflare 无限邮箱：免费域名 + cloud-mail 全记录｜doerU</title>
+<meta name="description" content="在 dnshe.com 注册免费域名，交给 Muse 自动部署到 Cloudflare：Worker + D1 + KV + Catch-all，一个域名无限收信地址，零服务器成本。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="让 Muse 自动部署 Cloudflare 无限邮箱：免费域名 + cloud-mail 全记录">
+<meta property="og:description" content="在 dnshe.com 注册免费域名，交给 Muse 自动部署到 Cloudflare：Worker + D1 + KV + Catch-all，一个域名无限收信地址，零服务器成本。">
+<meta property="og:url" content="https://doeru.github.io/claude-auto-deploy-cloudflare-unlimited-email.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+  @media (max-width:760px){
+    .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
+    .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/ai-skills.html">AI 实用栏</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>让 Muse 自动部署 Cloudflare 无限邮箱：免费域名 + cloud-mail 全记录</h1>
+    <div class="meta">2026-12-29 · 实测记录<span class="tag">Cloudflare</span></div>
+
+    <p>注册各种服务时总要填邮箱，一个地址用久了垃圾邮件成堆，临时邮箱又怕收不到验证码。其实只要有一个自己的域名，就能拥有无限个邮箱地址：<code>任意前缀@你的域名</code> 全部能收信。这篇记录一次真实部署：免费域名在 dnshe.com 注册，邮箱系统用开源项目 cloud-mail 跑在 Cloudflare 上，全程由 Muse（Meta 的个人 AI 助理）在浏览器里自动操作，人只在填密码那一步动手。</p>
+
+    <h2>原理：Catch-all 是关键</h2>
+
+    <p>Cloudflare 的 Email Routing 支持 Catch-all 规则：发到域名下任意地址的邮件，统一转发给一个 Worker 处理。<a class="inline" href="https://github.com/maillab/cloud-mail" target="_blank" rel="noopener">cloud-mail</a> 就是接住这些邮件的开源邮箱平台，基于 Cloudflare Workers + D1 数据库 + KV 存储，自带 Web 邮箱界面。两者拼起来：<code>shop@域名</code>、<code>bank@域名</code>、<code>随便编@域名</code>，不用预先创建，来信自动入库，在网页里统一看。哪个地址开始收垃圾邮件，就知道是谁泄露的，停用它也不影响其他地址。</p>
+
+    <h2>第一步：dnshe.com 注册免费域名</h2>
+
+    <p>到 <a class="inline" href="https://www.dnshe.com" target="_blank" rel="noopener">dnshe.com</a> 注册账号，选一个免费域名后缀，挑个顺眼的名字注册。免费域名的代价要先说清：需要手动续期，忘了续域名就没了，邮箱也跟着没；重要用途建议绑个提醒，或者干脆花几十块买个正式域名。拿来注册小号、收验证码、做测试，免费域名完全够用。</p>
+
+    <h2>第二步：把域名托管到 Cloudflare</h2>
+
+    <p>注册一个 Cloudflare 账号（免费计划，不用绑卡），添加站点填入刚注册的域名，Cloudflare 会给出两个 NS 服务器地址。回 dnshe 面板把域名的 NS 改成 Cloudflare 给的，等几分钟到几小时生效，Cloudflare 里站点状态变 Active 就算托管成功。建议邮箱用一个独立的 Cloudflare 账号，和其他用途分开，互不影响。</p>
+
+    <h2>第三步：让 Muse 自动部署 cloud-mail</h2>
+
+    <p>这一步最省事：把需求一句话发给 Muse，它会自己在浏览器里完成整套操作。实际流程是：</p>
+
+    <p>1. Fork cloud-mail 仓库到自己的 GitHub；<br>
+    2. 在 Cloudflare 创建 D1 数据库和 KV 命名空间；<br>
+    3. 部署 Worker 并绑定 D1、KV；<br>
+    4. 配置变量：域名、管理员邮箱、管理员密码、JWT 密钥——密码和密钥由人自己在页面上填，不经过聊天；<br>
+    5. 给 Worker 绑定自定义域名，比如 <code>mail.你的域名</code>；<br>
+    6. 开启 Email Routing，Catch-all 规则指向这个 Worker。</p>
+
+    <p>中间有个坑值得记：填变量重新部署时，D1/KV 绑定可能会被覆盖掉，部署完要检查绑定还在不在。把绑定和域名配置写回仓库的 wrangler.toml，以后重新部署就不会丢。</p>
+
+    <h2>第四步：验收</h2>
+
+    <p>打开 <code>mail.你的域名</code>，用管理员账号登录初始化。然后从任意外部邮箱发一封信到 <code>test123@你的域名</code>——一个从没创建过的地址，能在收件箱里看到，就说明 Catch-all 通了，无限邮箱成立。再把注册功能关掉，避免陌生人自己开号。</p>
+
+    <h2>成本与限制</h2>
+
+    <p>成本是零：域名免费、Cloudflare 免费计划、不用服务器。限制也要知道：默认只能收信，发信需要另外接 Resend 之类的发信服务并配置 DKIM；免费域名要手动续期；Cloudflare 免费额度对个人收信绰绰有余，但别拿它当企业邮箱用。定位很清楚——注册分流、验证码、测试账号，这套方案是当前最省钱的解法。</p>
+
+    <div class="sign">— doerU 实测记录</div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
