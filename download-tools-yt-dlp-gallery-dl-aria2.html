@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>下载器按内容分工：yt-dlp 管音视频、gallery-dl 管图集、aria2 管大文件｜doerU</title>
+<meta name="description" content="通用传输和站点提取是两回事，选下载工具先看你要下的是什么、以及它还在不在维护。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="下载器按内容分工：yt-dlp 管音视频、gallery-dl 管图集、aria2 管大文件">
+<meta property="og:description" content="通用传输和站点提取是两回事，选下载工具先看你要下的是什么、以及它还在不在维护。">
+<meta property="og:url" content="https://doeru.github.io/download-tools-yt-dlp-gallery-dl-aria2.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+  @media (max-width:760px){
+    .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
+    .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/ai-skills.html">AI 实用栏</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>下载器按内容分工：yt-dlp 管音视频、gallery-dl 管图集、aria2 管大文件</h1>
+    <div class="meta">2026-12-30 · GitHub 项目精选<span class="tag">每日一篇</span></div>
+
+    <p>很多人装一个下载器就想通吃，结果下视频卡在选格式、下图集一张张右键、下大文件断了重来。这三件事其实是三种活：站点提取靠跟网站改版赛跑，通用传输靠协议和断点续传。分工之后，每个工具只干自己最擅长的。</p>
+
+    <h2>yt-dlp：音视频提取</h2>
+    <p><a class="inline" href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> 是命令行音视频下载工具，Python 编写，约 21.9 万 Star（2026 年 12 月 30 日核对），最新稳定版 2026.12.12 发布于 2026 年 12 月 13 日，仓库 12 月下旬仍在更新。选格式、抽音频、下字幕一条命令搞定，适合保存自己有权保留的公开课、播客和视频素材的人。</p>
+    <pre><code>pip install yt-dlp
+yt-dlp 链接
+# 只抽音频加 -x，只下字幕加 --write-subs</code></pre>
+    <p>注意点：许可证要分开看，仓库本体是 Unlicense，但打包的可执行文件含 GPLv3+ 第三方组件。只保存自己有权保留的内容，不拿它绕付费和版权；站点一改版提取器就可能失效，保持更新是刚需，nightly 通道不要当稳定版。</p>
+
+    <h2>gallery-dl：图集批量下载</h2>
+    <p><a class="inline" href="https://github.com/mikf/gallery-dl" target="_blank" rel="noopener">gallery-dl</a> 是命令行图集下载工具，Python 编写，GPL-2.0 许可证，约 2.1 万 Star（2026 年 12 月 30 日核对），最新版 v1.32.23 发布于 2026 年 12 月 22 日。给它一个图集或合集链接，整套图片按规则命名存好，适合整理自己有权保存的图库、壁纸和参考图的人。</p>
+    <pre><code>pip install gallery-dl
+gallery-dl 链接</code></pre>
+    <p>注意点：活跃开发已迁到 Codeberg，GitHub 仓库仍发 release，但 issue 和新代码不在 GitHub，提问题别找错地方。同样只保存有权保留的图片；站点规则和登录态会影响可用性，批量下载前先小量试，并控制频率别给站点添堵。</p>
+
+    <h2>aria2：大文件多源传输</h2>
+    <p><a class="inline" href="https://github.com/aria2/aria2" target="_blank" rel="noopener">aria2</a> 是多协议多源命令行下载工具，C++ 编写，GPL-2.0 许可证，约 4.4 万 Star（2026 年 12 月 30 日核对）。支持 HTTP/HTTPS、FTP、SFTP、BitTorrent、Metalink，多连接分段加断点续传，适合下系统镜像、大数据集这类「断了很痛」的文件。注意包名与命令名不一致：装的是 aria2，命令是 <code>aria2c</code>。</p>
+    <pre><code>aria2c 链接
+# 多连接加 -x 8，断点续传加 -c</code></pre>
+    <p>注意点：最新正式版仍是 1.37.0（2023 年 11 月），仓库 2026 年 6 月仍有更新但发版节奏明显放慢，定位是成熟稳定的功能冻结型工具，不要期待新功能。它没有自带图形界面和浏览器扩展，习惯点选下载的人要另配前端。</p>
+
+    <h2>怎么选</h2>
+    <p>下音视频找 yt-dlp，下图集找 gallery-dl，下大文件和多源传输找 aria2。三者的维护状态本身也是选型信息：yt-dlp 高频更新跟站点赛跑，gallery-dl 迁站但仍发版，aria2 慢发版但足够稳定。先分清你要下的是「站点里的内容」还是「一个文件」，工具就选对了一半。</p>
+
+    <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+  </article>
+</main>
+
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
