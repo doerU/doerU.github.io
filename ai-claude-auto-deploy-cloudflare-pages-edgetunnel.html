@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>让 Muse 自动搭建免费节点：Cloudflare Pages + edgetunnel 教程｜doerU</title>
+<meta name="description" content="AI 实用栏：免费域名加 Cloudflare Pages 部署 edgetunnel，步骤交给 Muse 自动操作，人只注册账号和填密码。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="让 Muse 自动搭建免费节点：Cloudflare Pages + edgetunnel 教程">
+<meta property="og:description" content="AI 实用栏：免费域名加 Cloudflare Pages 部署 edgetunnel，步骤交给 Muse 自动操作，人只注册账号和填密码。">
+<meta property="og:url" content="https://doeru.github.io/ai-claude-auto-deploy-cloudflare-pages-edgetunnel.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+  @media (max-width:760px){
+    .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
+    .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/ai-skills.html">AI 实用栏</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>让 Muse 自动搭建免费节点：Cloudflare Pages + edgetunnel 教程</h1>
+    <div class="meta">2026-12-30 · AI 实用栏<span class="tag">每周两篇</span></div>
+
+    <p>临时免费节点最大的问题是几天就失效。有一套流传很广的零成本方案：免费域名 + Cloudflare Pages 部署开源项目 <a class="inline" href="https://github.com/cmliu/edgetunnel" target="_blank" rel="noopener">edgetunnel</a>，借 Cloudflare 全球边缘网络跑自己的节点，支持 VLESS、Trojan 等协议。原教程步骤不少、截图很多，这一篇改成 Muse 版本：注册和填密码人来做，中间的部署操作交给 Muse 在浏览器里自动完成。</p>
+
+    <h2>准备：两个账号，一个域名</h2>
+
+    <p>人需要先做三件小事：</p>
+
+    <p>1. 在 <a class="inline" href="https://www.dnshe.com" target="_blank" rel="noopener">dnshe.com</a> 注册一个免费域名（或用 DigitalPlat FreeDomain 的免费子域名），挑个好记的名字；<br>
+    2. 注册 Cloudflare 账号，免费计划即可，不用绑卡；<br>
+    3. 想好一个管理员强密码，后面填进环境变量，不要发在聊天里。</p>
+
+    <p>免费域名要手动续期，忘了续节点就没了，记得给自己留个提醒。</p>
+
+    <h2>把活交给 Muse</h2>
+
+    <p>账号准备好后，一句话派活：「用我的免费域名，在 Cloudflare Pages 部署 edgetunnel，配好 KV 和自定义域名」。Muse 会按顺序自动操作：</p>
+
+    <p>1. <strong>托管域名</strong>：在 Cloudflare 添加站点，把域名 NS 改成 Cloudflare 给的地址，等解析生效；<br>
+    2. <strong>创建 KV</strong>：在「存储与数据库 → Worker KV」建一个命名空间，后面绑定给项目存配置；<br>
+    3. <strong>部署 Pages 项目</strong>：下载 edgetunnel 的 main 分支压缩包，在「Workers &amp; Pages → Pages → 创建项目 → 上传资产」上传部署；<br>
+    4. <strong>绑 KV</strong>：在项目设置里把刚才的 KV 命名空间绑定上（变量名按项目说明填）；<br>
+    5. <strong>绑自定义域名</strong>：给项目设置子域名（如 <code>node.你的域名</code>），DNS 里加一条 CNAME 指向项目的 pages.dev 地址，激活后等证书生效。</p>
+
+    <p>中间只有一步需要人：<strong>设置管理员密码</strong>。在项目「设置 → 环境变量」给生产环境加变量 <code>ADMIN</code>，值填自己想好的强密码，保存后重新部署一次生效。密码只填在 Cloudflare 页面里，不经过聊天、不进记忆。</p>
+
+    <h2>验收与使用</h2>
+
+    <p>打开 <code>https://你的子域名/admin</code>，输入管理员密码进后台：能看日志和流量、生成节点链接和订阅地址、调整参数。把订阅地址导入常用客户端（Windows/macOS 用 v2rayN、Clash Verge；Android 用 Clash Meta；跨平台用 sing-box），测通即完成。让 Muse 验收时，它会检查后台能打开、订阅能生成，再报结果。</p>
+
+    <h2>成本与限制</h2>
+
+    <p>零成本：域名免费、Cloudflare 免费计划、不用服务器。限制也要知道：免费计划有请求与流量上限，适合个人轻中度使用，重度下载别指望；DNS 和证书生效要等几分钟到几小时；edgetunnel 更新较快，定期看 GitHub 有没有新版，必要时重新部署；管理员密码务必复杂，后台被别人摸到等于节点送人。仅供学习与个人合法用途，遵守当地法律法规。</p>
+
+    <p>参考来源：<a class="inline" href="https://www.limin.studio/2026/04/06/mianfeijiedianvpn/" target="_blank" rel="noopener">Limin《10分钟用 Cloudflare Pages 搭建永久稳定节点》</a>，本文按 Muse 自动部署流程重新整理。</p>
+
+    <div class="sign">— AI 实用栏，每周两篇</div>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
