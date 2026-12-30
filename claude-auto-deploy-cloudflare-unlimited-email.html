@@ -78,6 +78,10 @@
     .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
     .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
   }
+  .post-nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+  .post-nav a{color:var(--muted);max-width:48%}
+  .post-nav a:hover{color:var(--accent)}
+  .post-nav .next{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -138,6 +142,10 @@
     <p>成本是零：域名免费、Cloudflare 免费计划、不用服务器。限制也要知道：默认只能收信，发信需要另外接 Resend 之类的发信服务并配置 DKIM；免费域名要手动续期；Cloudflare 免费额度对个人收信绰绰有余，但别拿它当企业邮箱用。定位很清楚——注册分流、验证码、测试账号，这套方案是当前最省钱的解法。</p>
 
     <div class="sign">— AI 实用栏，每周两篇</div>
+    <nav class="post-nav">
+      <a class="prev" href="/ai-agent-superpowers-skills-mem0.html">← 上一篇：Agent 不缺模型，缺规矩、技能和记忆：Superpowers、anthropics/skills、Mem0</a>
+      <a class="next" href="/ai-claude-auto-deploy-cloudflare-pages-edgetunnel.html">下一篇：让 Muse 自动搭建免费节点：Cloudflare Pages + edgetunnel 教程 →</a>
+    </nav>
   </article>
 </main>
 

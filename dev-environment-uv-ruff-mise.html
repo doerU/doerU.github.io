@@ -78,6 +78,10 @@
     .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
     .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
   }
+  .post-nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+  .post-nav a{color:var(--muted);max-width:48%}
+  .post-nav a:hover{color:var(--accent)}
+  .post-nav .next{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -153,6 +157,10 @@ mise use node@24                          # 在项目里固定版本</code></pre
 
 
     <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+    <nav class="post-nav">
+      <a class="prev" href="/terminal-tools-fzf-ripgrep-zoxide.html">← 上一篇：终端别再硬扛：fzf、ripgrep、zoxide 三件套</a>
+      <a class="next" href="/command-line-data-jq-duckdb-visidata.html">下一篇：数据别急着开表格软件：jq、DuckDB、VisiData →</a>
+    </nav>
   </article>
 </main>
 

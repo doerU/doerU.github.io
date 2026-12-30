@@ -78,6 +78,10 @@
     .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
     .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
   }
+  .post-nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+  .post-nav a{color:var(--muted);max-width:48%}
+  .post-nav a:hover{color:var(--accent)}
+  .post-nav .next{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -148,6 +152,10 @@ vd orders.csv            # 也可以把其他命令的输出管道进来</code><
     <p>接口返回的 JSON 先用 jq 筛掉噪声，落成文件后用 DuckDB 做 SQL 汇总，最后拿 VisiData 打开结果核对长相。筛、算、看三步都在终端里完成，适合数据量不大、但要快速得出结论的日常场景。</p>
 
     <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+    <nav class="post-nav">
+      <a class="prev" href="/dev-environment-uv-ruff-mise.html">← 上一篇：开发环境别再手动拼：uv、Ruff、mise</a>
+      <a class="next" href="/git-workflow-lazygit-delta-gh.html">下一篇：Git 别再靠背命令：lazygit、delta、gh →</a>
+    </nav>
   </article>
 </main>
 

@@ -78,6 +78,10 @@
     .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
     .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
   }
+  .post-nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+  .post-nav a{color:var(--muted);max-width:48%}
+  .post-nav a:hover{color:var(--accent)}
+  .post-nav .next{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -107,6 +111,9 @@
     <p>It works.It works.It works.It works.It works.It works.It works.It works.</p>
 
     <div class="sign">本文最初发表于 2016-06-20，2026 年站点翻新时保留原文、换了新排版。</div>
+    <nav class="post-nav">
+      <a class="next" href="/useLink.html">下一篇：常用链接 →</a>
+    </nav>
   </article>
 </main>
 

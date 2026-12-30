@@ -78,6 +78,10 @@
     .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
     .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
   }
+  .post-nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+  .post-nav a{color:var(--muted);max-width:48%}
+  .post-nav a:hover{color:var(--accent)}
+  .post-nav .next{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -151,6 +155,10 @@ gh pr list               # 看 PR；gh pr create 开 PR，gh run watch 跟 CI</c
     <p>本地改动先用 lazygit 暂存提交，提交前用 delta 把 diff 逐行看清，推送后用 gh 开 PR、跟 CI。操作、审查、协作三步都不离开终端，适合把 Git 当日常工具、又不想背一整本命令手册的人。</p>
 
     <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+    <nav class="post-nav">
+      <a class="prev" href="/command-line-data-jq-duckdb-visidata.html">← 上一篇：数据别急着开表格软件：jq、DuckDB、VisiData</a>
+      <a class="next" href="/sync-is-not-backup-syncthing-rclone-restic.html">下一篇：同步不是备份：Syncthing、rclone、restic →</a>
+    </nav>
   </article>
 </main>
 

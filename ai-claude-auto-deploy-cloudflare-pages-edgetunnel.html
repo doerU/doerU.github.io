@@ -78,6 +78,10 @@
     .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
     .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
   }
+  .post-nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+  .post-nav a{color:var(--muted);max-width:48%}
+  .post-nav a:hover{color:var(--accent)}
+  .post-nav .next{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -137,6 +141,9 @@
     <p>参考来源：<a class="inline" href="https://www.limin.studio/2026/04/06/mianfeijiedianvpn/" target="_blank" rel="noopener">Limin《10分钟用 Cloudflare Pages 搭建永久稳定节点》</a>，本文按 Muse 自动部署流程重新整理。</p>
 
     <div class="sign">— AI 实用栏，每周两篇</div>
+    <nav class="post-nav">
+      <a class="prev" href="/claude-auto-deploy-cloudflare-unlimited-email.html">← 上一篇：让 Muse 自动部署 Cloudflare 无限邮箱：免费域名 + cloud-mail 全记录</a>
+    </nav>
   </article>
 </main>
 

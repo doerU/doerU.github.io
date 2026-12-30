@@ -78,6 +78,10 @@
     .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
     .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
   }
+  .post-nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+  .post-nav a{color:var(--muted);max-width:48%}
+  .post-nav a:hover{color:var(--accent)}
+  .post-nav .next{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -138,6 +142,9 @@ $ hexo d #部署 可与 $ hexo g 合并为 $ hexo d -g</code></pre>
     <p>部署 hexo 配置的时候将 repository: https 更改为 ssh。</p>
 
     <div class="sign">本文最初发表于 2016-06-21，2026 年站点翻新时保留原文、换了新排版。</div>
+    <nav class="post-nav">
+      <a class="prev" href="/useLink.html">← 上一篇：常用链接</a>
+    </nav>
   </article>
 </main>
 

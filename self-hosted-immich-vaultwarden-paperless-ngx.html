@@ -78,6 +78,10 @@
     .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
     .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
   }
+  .post-nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+  .post-nav a{color:var(--muted);max-width:48%}
+  .post-nav a:hover{color:var(--accent)}
+  .post-nav .next{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -145,6 +149,10 @@ docker compose up -d
     <p>三者都是「数据放自己手里」，但自托管不是免费的云：硬件、备份、证书、更新、半夜宕机，全转移到自己身上。愿意为掌控感付这份运维成本的，Immich、Vaultwarden、Paperless-ngx 是目前最稳的三件套；只想省心的，继续用云服务也不丢人。</p>
 
     <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+    <nav class="post-nav">
+      <a class="prev" href="/sync-is-not-backup-syncthing-rclone-restic.html">← 上一篇：同步不是备份：Syncthing、rclone、restic</a>
+      <a class="next" href="/download-tools-yt-dlp-gallery-dl-aria2.html">下一篇：下载器按内容分工：yt-dlp 管音视频、gallery-dl 管图集、aria2 管大文件 →</a>
+    </nav>
   </article>
 </main>
 

@@ -78,6 +78,10 @@
     .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
     .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
   }
+  .post-nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+  .post-nav a{color:var(--muted);max-width:48%}
+  .post-nav a:hover{color:var(--accent)}
+  .post-nav .next{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -151,6 +155,10 @@ restic --repo /path/to/backup snapshots       # 查看历史快照</code></pre>
     <p>日常文件用 Syncthing 在设备间保持一致，需要上云的用 rclone 搬运，重要目录再用 restic 定期打快照。同步解决方便，备份解决后悔，两件事别用一个工具硬扛。</p>
 
     <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+    <nav class="post-nav">
+      <a class="prev" href="/git-workflow-lazygit-delta-gh.html">← 上一篇：Git 别再靠背命令：lazygit、delta、gh</a>
+      <a class="next" href="/self-hosted-immich-vaultwarden-paperless-ngx.html">下一篇：把三样云服务搬回家：Immich、Vaultwarden、Paperless-ngx →</a>
+    </nav>
   </article>
 </main>
 

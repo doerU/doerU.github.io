@@ -78,6 +78,10 @@
     .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
     .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
   }
+  .post-nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+  .post-nav a{color:var(--muted);max-width:48%}
+  .post-nav a:hover{color:var(--accent)}
+  .post-nav .next{margin-left:auto;text-align:right}
 </style>
 </head>
 <body>
@@ -150,6 +154,9 @@ z myproject                         # 跳到最匹配的常用目录</code></pre
     <p>三者不冲突，可以一起装：zoxide 负责跳目录，fzf 负责选文件和历史命令，ripgrep 负责搜内容。如果只想先装一个，从你每天重复次数最多的那个动作开始就好。</p>
 
     <div class="sign">— 小1 撰稿 · GitHub 项目精选，每日一篇</div>
+    <nav class="post-nav">
+      <a class="next" href="/dev-environment-uv-ruff-mise.html">下一篇：开发环境别再手动拼：uv、Ruff、mise →</a>
+    </nav>
   </article>
 </main>
 
