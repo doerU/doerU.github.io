@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<title>把信息流拿回自己手里：FreshRSS、Miniflux、Newsboat 按要不要服务器选｜doerU</title>
+<meta name="description" content="RSS 没死，选阅读器先看你愿不愿意养一个服务：要多端选 FreshRSS，要极简选 Miniflux，不要服务器选 Newsboat。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把信息流拿回自己手里：FreshRSS、Miniflux、Newsboat 按要不要服务器选">
+<meta property="og:description" content="RSS 没死，选阅读器先看你愿不愿意养一个服务：要多端选 FreshRSS，要极简选 Miniflux，不要服务器选 Newsboat。">
+<meta property="og:url" content="https://doeru.github.io/rss-readers-freshrss-miniflux-newsboat.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='43' font-size='34' font-family='Arial' font-weight='700' fill='%23fff' text-anchor='middle'%3Ed%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f7f7f4; --surface:#ffffff; --text:#16181d; --muted:#62666f;
+    --line:#e5e3dc; --accent:#e4572e; --accent-soft:#fdeee8;
+    --code-bg:#f0efe9;
+  }
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#101216; --surface:#171a20; --text:#f2f1ec; --muted:#a3a7b0;
+    --line:#262b34; --accent:#ff7a4d; --accent-soft:#2a1d18;
+    --code-bg:#1c2027;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  header{
+    position:sticky;top:0;z-index:10;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:1040px;margin:0 auto;padding:0 24px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:26px;font-size:15px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--text);
+    width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  article{padding:72px 0 40px}
+  .back{color:var(--muted);font-size:15px}
+  .back:hover{color:var(--accent)}
+  h1{margin:26px 0 14px;font-size:clamp(32px,5.4vw,46px);line-height:1.25;letter-spacing:-.03em}
+  .meta{color:var(--muted);font-size:15px;margin-bottom:44px}
+  .meta .tag{
+    color:var(--accent);background:var(--accent-soft);font-weight:700;font-size:13px;
+    padding:3px 10px;border-radius:999px;margin-left:10px;
+  }
+  article p{margin:0 0 24px;font-size:18px}
+  article h2{margin:48px 0 18px;font-size:26px;letter-spacing:-.02em}
+  article a.inline{color:var(--accent);border-bottom:1px solid var(--accent)}
+  article code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--code-bg);padding:2px 6px;border-radius:6px;
+  }
+  article pre{
+    background:var(--code-bg);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;overflow-x:auto;margin:0 0 24px;line-height:1.7;
+  }
+  article pre code{background:none;padding:0;font-size:14.5px}
+  .sign{margin-top:56px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted)}
+  footer{padding:30px 0 56px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:26px}
+  footer a:hover{color:var(--accent)}
+  @media (max-width:760px){
+    .nav{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0;row-gap:8px}
+    .nav-links{gap:16px;font-size:14px;flex-wrap:wrap}
+  }
+  .post-nav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+  .post-nav a{color:var(--muted);max-width:48%}
+  .post-nav a:hover{color:var(--accent)}
+  .post-nav .next{margin-left:auto;text-align:right}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="/">doer<span>U</span></a>
+    <nav class="nav-links">
+      <a href="/#posts">文章</a>
+      <a href="/ai-skills.html">AI 实用栏</a>
+      <a href="/tools.html">工具箱</a>
+      <a href="/#about">关于</a>
+      <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色模式">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <a class="back" href="/">← 回首页</a>
+    <h1>把信息流拿回自己手里：FreshRSS、Miniflux、Newsboat 按要不要服务器选</h1>
+    <div class="meta">2026-12-31 · GitHub 项目精选<span class="tag">每日一篇</span></div>
+
+    <p>算法信息流的问题不是内容少，是顺序和取舍不在自己手里。RSS 的老办法还在：订阅什么读什么，按时间排，不插推荐。三个开源阅读器正好对应三种投入程度，差别不在功能表，在愿不愿意养一个服务。</p>
+
+    <h2>FreshRSS：功能最全的自托管聚合器</h2>
+    <p><a class="inline" href="https://github.com/FreshRSS/FreshRSS" target="_blank" rel="noopener">FreshRSS</a> 是自托管 RSS/Atom 聚合器，PHP 编写，AGPL-3.0 许可证，约 1.69 万 Star（2026 年 12 月 31 日核对），最新版 1.31.1 发布于 2026 年 12 月 24 日，仓库仍在活跃推送。多用户、扩展、WebSub，还提供 Google Reader 与 Fever API，能接手机客户端，适合想多端同步、订阅量大的人。单人小规模用 SQLite 起步即可，不必一上来就上 MySQL；官方 Docker 镜像或常规 PHP 环境都能部署。</p>
+    <p>注意点：1.31.1 是安全版，含 SSRF 加固与凭据泄漏修复，已部署的应尽快升级。1.31 起要求 PHP 8.2+，公网部署必须 HTTPS。默认分支 edge 是滚动通道，安全补丁快但变动频繁；latest 分支更新少、安全修复不回补，两边取舍要想清，不要默认哪个都稳。</p>
+
+    <h2>Miniflux：极简快速的自托管阅读器</h2>
+    <p><a class="inline" href="https://github.com/miniflux/v2" target="_blank" rel="noopener">Miniflux</a> 是极简、键盘优先的自托管阅读器，Go 编写，Apache-2.0 许可证，约 1.01 万 Star（2026 年 12 月 31 日核对），最新版 2.3.7 发布于 2026 年 12 月 23 日。单二进制、全内文抓取、正则过滤规则，同样有 Fever/Google Reader API，适合想要快和干净、讨厌功能堆砌的人。仓库名是 miniflux/v2，别和已归档的 v1 混技术栈与许可证。</p>
+    <p>注意点：只支持 PostgreSQL，没有 SQLite 选项，这是它与 FreshRSS 最实际的门槛差异，不要写成一个二进制零依赖。2.3.7 含安全修复，且 API 的 JSON 请求开始强制 Content-Type 为 application/json，缺这个头返回 415；升级前查一下自有脚本和配置，CLEANUP 相关天数写错会启动失败。</p>
+
+    <h2>Newsboat：终端里的本地阅读器</h2>
+    <p><a class="inline" href="https://github.com/newsboat/newsboat" target="_blank" rel="noopener">Newsboat</a> 是终端里的 RSS/Atom 阅读器，C++ 为主，MIT 许可证，约 0.4 万 Star（2026 年 12 月 31 日核对），最新版 2.45.1 发布于 2026 年 11 月 5 日，是安全更新。纯键盘、本地运行、不用服务器，订阅靠 urls 文件或 OPML 导入，适合只在一台电脑上读、本来就住在终端里的人。官网与 GitHub release 并存，但包管理器安装最省事。</p>
+    <p>注意点：本地单机，没有多设备同步和手机端，换电脑要自己带走订阅与阅读状态。它解决的是「不想养服务」，代价是多端一致性自己负责。</p>
+
+    <h2>怎么选</h2>
+    <p>要多端同步和功能全，选 FreshRSS；要极简快、能接受 PostgreSQL，选 Miniflux；不要服务器、只在终端读，选 Newsboat。三者都吃 OPML 迁移，订阅列表可带走，换阅读器成本低，先按投入程度选一个用起来，比纠结功能表重要。</p>
+
+    <div class="sign">— Lin 撰稿 · GitHub 项目精选，每日一篇</div>
+    <nav class="post-nav">
+      <a class="prev" href="/download-tools-yt-dlp-gallery-dl-aria2.html">← 上一篇：下载器按内容分工：yt-dlp、gallery-dl、aria2</a>
+    </nav>
+  </article>
+</main>
+
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year">2026</span> doerU · 做一个行动的人</span>
+    <span><a href="/">首页</a> · <a href="https://github.com/doerU" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+<style>
+  #to-top{position:fixed;right:22px;bottom:26px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .25s,transform .25s;z-index:60}
+  #to-top.show{opacity:1;pointer-events:auto;transform:none}
+  #to-top:hover{transform:translateY(-3px)}
+</style>
+<button id="to-top" type="button" aria-label="回到顶部" title="回到顶部">🚀</button>
+<script>
+  (function(){var b=document.getElementById('to-top');function t(){b.classList.toggle('show',window.scrollY>300)}window.addEventListener('scroll',t,{passive:true});t();b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})})})();
+</script>
+</body>
+</html>
